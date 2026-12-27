@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/offline.mjs && node scripts/atlas.mjs",
+    "build": "vite build --base=./ && node scripts/offline.mjs && node scripts/atlas.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
     "test:browser": "node tests/creator.mjs && node tests/viewport.mjs && node tests/browser.mjs && node tests/touch.mjs"

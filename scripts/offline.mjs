@@ -2,23 +2,26 @@ import { readFileSync as read, writeFileSync as write } from 'node:fs'
 const notices = ['three', '@fontsource/orbitron', '@fontsource/space-grotesk', '@fontsource/space-mono']
   .map((name) => name + '\n' + read('node_modules/' + name + '/LICENSE', 'utf8'))
   .join('\n\n')
-const html = read('dist/index.html', 'utf8')
+// Resolve Vite's relative paths from the file that references each asset.
+const index = new URL('../dist/index.html', import.meta.url)
+const html = read(index, 'utf8')
   .replace(
     /<script type="module" crossorigin src="(.*?)"><\/script>/,
     (_, path) =>
       '<script type="module">' +
-      read('dist' + path, 'utf8').replace(/<\/script/gi, '<\\/script') +
+      read(new URL(path, index), 'utf8').replace(/<\/script/gi, '<\\/script') +
       '</script>',
   )
   .replace(
     /<link rel="stylesheet" crossorigin href="(.*?)">/,
-    (_, path) =>
-      '<style>' +
-      read('dist' + path, 'utf8').replace(
-        /url\((\/assets\/[^)]+)\)/g,
-        (_, font) => 'url(data:font/woff2;base64,' + read('dist' + font).toString('base64') + ')',
-      ) +
-      '</style>',
+    (_, path) => {
+      const stylesheet = new URL(path, index)
+      const css = read(stylesheet, 'utf8').replace(
+        /url\((\.\/[^)]+\.woff2)\)/g,
+        (_, font) => 'url(data:font/woff2;base64,' + read(new URL(font, stylesheet)).toString('base64') + ')',
+      )
+      return '<style>' + css + '</style>'
+    },
   )
   .replace(
     '</body>',

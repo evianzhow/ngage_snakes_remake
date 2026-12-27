@@ -7,7 +7,7 @@ Follow a trail of diamonds, slide through a hole, and keep steering as the board
   <img src="docs/screenshots/main-menu.png" alt="Snake 3D Remake main menu with pixel lettering and a mint snake winding across a floating board">
 </picture>
 
-[Quick start](#quick-start) · [Controls](#controls) · [Map Creator](#map-creator) · [Player guide](docs/player-guide.md) · [Development](#development) · [Credits](#credits)
+[**Play online**](https://evianzhow.github.io/ngage_snakes_remake/) · [Quick start](#quick-start) · [Controls](#controls) · [Map Creator](#map-creator) · [Player guide](docs/player-guide.md) · [Development](#development) · [Credits](#credits)
 
 ## Quick start
 
@@ -72,6 +72,12 @@ The game uses Three.js, Vite, and JavaScript modules. The [simulation](src/game.
 | `npm run build` | Build the static site in `dist/` and the standalone game and field study in the project root |
 | `npm run preview` | Serve the production build locally |
 | `npm run test:browser` | Run the editor, viewport, keyboard, and touch suites against a running dev server |
+
+### GitHub Pages
+
+Every push to `main` runs the [Pages workflow](.github/workflows/pages.yml). It installs dependencies, runs the tests, builds the game, and publishes only `dist/` after the build succeeds. The [game](https://evianzhow.github.io/ngage_snakes_remake/) and [field study](https://evianzhow.github.io/ngage_snakes_remake/field-study.html) share the same deployment.
+
+For a fork, select **GitHub Actions** under **Settings → Pages → Build and deployment**. Run **Deploy GitHub Pages** from the Actions tab on `main` or push a commit to that branch. Relative asset paths allow the build to run under a different repository name.
 
 ### Browser tests
 
