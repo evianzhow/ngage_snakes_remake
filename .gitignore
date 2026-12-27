@@ -1,4 +1,51 @@
-node_modules
-dist
-.work
+# Dependencies, Vite builds and portable exports
+node_modules/
+/dist/
+/Snake-3D-Remake.html
+/Field-study.html
 *.zip
+
+# Browser test screenshots and local reports
+/.work/
+/test-results/
+/playwright-report/
+/coverage/
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+.netrc
+_netrc
+.git-credentials
+.aws/
+.ssh/
+.codex/
+secrets/
+secrets.json
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+id_rsa
+id_ed25519
+
+# Local Symbian reference files
+/Snakes-card/
+*.[Rr][Oo][Mm]
+*.[Rr][Pp][Kk][Gg]
+*.[Ss][Ii][Ss]
+*.[Ss][Ii][Ss][Xx]
+*.[Nn][Gg][Aa][Gg][Ee]
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
