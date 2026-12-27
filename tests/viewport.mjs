@@ -23,7 +23,7 @@ try {
       const stage = document.querySelector('#stage').getBoundingClientRect()
       const outside = Array.from(
         document.querySelectorAll(
-          '.menu button, .touch button, #tools button, .record, h1, .preview-title, #preview-hint, .vitals, #callout, .score',
+          '.menu button, .acknowledgements :is(a, button, p), .touch button, #tools button, .record, h1, .preview-title, #preview-hint, .vitals, #callout, .score',
         ),
       )
         .filter((el) => {
@@ -43,7 +43,27 @@ try {
   await p.evaluate(() => document.fonts.ready)
   await snap('landscape', 844, 390)
   await snap('small', 568, 320)
+  assert.ok(await p.locator('h1 img').evaluate((el) => el.naturalWidth > 0))
+  await p.keyboard.press('ArrowUp')
+  assert.equal(await p.locator(':focus').getAttribute('data-do'), 'credits')
+  await p.keyboard.press('Enter')
+  await snap('credits-landscape', 568, 320)
+  const credits = p.locator('.acknowledgements')
+  assert.match(await credits.innerText(), /IOMO.*Nokia/)
+  assert.match(await credits.innerText(), /Achraf Rad/)
+  assert.equal(await credits.locator('a').count(), 2)
+  await p.keyboard.press('ArrowDown')
+  assert.equal(await p.locator(':focus').getAttribute('href'), 'https://raddev.itch.io/n-snakes')
+  await p.keyboard.press('Escape')
   await snap('portrait', 375, 667)
+  const tap = async (id) => {
+    const { x, y, width, height } = await p.locator('[data-do="' + id + '"]').boundingBox()
+    await p.touchscreen.tap(x + width / 2, y + height / 2)
+  }
+  await tap('credits')
+  await snap('credits-portrait', 320, 568)
+  await tap('back')
+  assert.ok(await p.locator('.menu').isVisible())
   await click('settings')
   assert.equal(await read('hints'), 'Toast hints Off')
   await click('hints')
@@ -64,7 +84,10 @@ try {
   assert.equal(await read('hints'), 'Toast hints On')
   assert.equal(await read('bind-left-0'), 'J')
   await click('done')
+  const resolution = () => p.locator('#stage').evaluate((el) => el.width)
+  const menuWidth = await resolution()
   await click('start')
+  assert.ok((await resolution()) > menuWidth)
   await snap('overview-portrait', 390, 844)
   await snap('overview-landscape', 844, 390)
   await p.touchscreen.tap(422, 195)

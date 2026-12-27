@@ -77,6 +77,12 @@ svg {
   color: var(--ice);
   border-color: currentColor;
 }
+.home, .credits {
+  background: #030611;
+}
+.home #shade, .credits #shade {
+  background: repeating-linear-gradient(transparent 0 2px, #02031224 2px 3px);
+}
 .menu {
   position: absolute;
   left: var(--pad);
@@ -108,22 +114,21 @@ svg {
   margin-right: 20px;
 }
 h1 {
-  width: max-content;
-  white-space: nowrap;
+  width: 5.75em;
   font: 900 min(6.35vw, 11vh)/1 var(--display);
   text-transform: uppercase;
-  letter-spacing: -0.025em;
-  margin: 0 0 0.52em -0.05em;
-  transform: skew(-12deg) scaleY(1.09);
+  margin: 0 0 0.48em;
 }
-h1 span {
-  color: var(--ice);
+h1 img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 65 / 10;
 }
 h1 small {
   display: flex;
   align-items: center;
   gap: 0.75em;
-  margin-top: 0.45em;
+  margin-top: 0.43em;
   color: var(--ice);
   font-size: 0.29em;
   letter-spacing: 0.48em;
@@ -136,6 +141,15 @@ h1 small::before, h1 small::after {
 }
 h1 small::after {
   margin-left: -0.48em;
+}
+.menu .action::before, .menu .action::after {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px),
+    calc(100% - 4px) calc(100% - 12px), calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 12px) calc(100% - 4px), calc(100% - 12px) 100%, 0 100%);
+}
+.menu [data-do='credits'] svg, .acknowledgements .eyebrow svg {
+  color: #ff608d;
 }
 .actions {
   display: grid;
@@ -353,6 +367,89 @@ h2 {
 }
 .guide b {
   color: #dc90ff;
+}
+.acknowledgements {
+  position: absolute;
+  left: var(--pad);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(39%, 490px);
+  max-height: 94%;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 8px;
+  touch-action: pan-y;
+}
+.acknowledgements h2 {
+  margin: 0.2em 0 0.35em;
+}
+.acknowledgements h3 {
+  margin: 0 0 6px;
+  padding-top: clamp(10px, 2vh, 20px);
+  border-top: 1px solid #283857;
+  font: 700 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ice);
+}
+.acknowledgements a {
+  display: inline-block;
+  color: white;
+  text-decoration: none;
+  font: 700 clamp(15px, 1.6vw, 22px)/1.6 var(--display);
+}
+.acknowledgements a span {
+  color: var(--gold);
+  font-family: sans-serif;
+}
+.acknowledgements a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.acknowledgements p {
+  color: #bdd2eb;
+  line-height: 1.45;
+  margin: 4px 0 clamp(12px, 2.4vh, 24px);
+}
+.acknowledgements strong {
+  color: #fff;
+}
+.acknowledgements .return {
+  margin-top: 0;
+  min-height: 40px;
+}
+@media (max-width: 900px), (max-height: 560px), (max-aspect-ratio: 4/5) {
+  .credits #shade {
+    background: #030611eb;
+  }
+  .acknowledgements {
+    width: min(92%, 560px);
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+  }
+  .credits #tools {
+    display: none;
+  }
+}
+@media (max-height: 560px) and (min-width: 500px) {
+  .acknowledgements {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(94%, 760px);
+    column-gap: 4vw;
+    font-size: clamp(13px, 3.6vh, 16px);
+  }
+  .acknowledgements .eyebrow {
+    display: none;
+  }
+  .acknowledgements section:last-of-type {
+    grid-column: 1 / -1;
+  }
+  .acknowledgements .return {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
 }
 .control {
   padding: 12px 0;
@@ -614,7 +711,20 @@ h2 {
   .menu .actions {
     width: 100%;
     margin-top: auto;
-    gap: 1.4vh;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1vh;
+  }
+  .menu .action {
+    height: min(6.3vh, 65px);
+  }
+  .menu .action:nth-child(-n+3) {
+    grid-column: 1 / -1;
+  }
+  .menu .action:nth-last-child(-n+2) {
+    justify-content: center;
+    padding: 0;
+    gap: 0.65em;
+    font-size: min(3vw, 15px);
   }
   .action {
     height: clamp(43px, 6.7vh, 65px);
@@ -1020,9 +1130,6 @@ main {
     height: 78%;
     top: 11%;
   }
-  .menu .action {
-    height: 6.7vh;
-  }
 }
 #shade {
   pointer-events: none;
@@ -1196,7 +1303,11 @@ main {
 @media (max-aspect-ratio: 4/5) {
   .level strong { max-width: 48vw }
 }
-@media (max-aspect-ratio: 4/5) {
-  .menu .actions { gap: 1vh }
-  .menu .action { height: min(6.3vh, 65px) }
+@media (aspect-ratio > 4/5) {
+  .menu .actions {
+    gap: min(1.55vh, 18px);
+  }
+  .menu .action {
+    height: min(9.6vh, clamp(48px, 7.5vh, 78px));
+  }
 }

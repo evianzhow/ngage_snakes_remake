@@ -1,6 +1,8 @@
 import { escapeHTML } from './html.js'
 import { keysFor } from './controls.js'
+import wordmark from './wordmark.svg?inline'
 const icons = {
+  credits: '<path fill="currentColor" stroke="none" d="M4 4h6v2h4V4h6v2h2v8h-2v2h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-2H2V6h2Z"/>',
   gear: '<circle cx="12" cy="12" r="3.3"/><path d="m10 2-.6 2.6-2.1 1.2-2.6-.7-2 3.6 1.9 1.9v2.8l-1.9 1.9 2 3.6 2.6-.7 2.1 1.2L10 22h4l.6-2.6 2.1-1.2 2.6.7 2-3.6-1.9-1.9v-2.8l1.9-1.9-2-3.6-2.6.7-2.1-1.2L14 2z"/>',
   sound: '<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/>',
   mute: '<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/>',
@@ -32,8 +34,14 @@ export const tool = (id, label, symbol) =>
   `<button aria-label="${label}" title="${label}" data-do="${id}">${icon(symbol)}</button>`
 export const scoreText = (n) => String(n).padStart(6, '0')
 export const home = (best) => `<section class="menu">
-    <h1>Snake <span>3D</span> <small>Remake</small></h1>
-    <div class="actions">${action('start', 'Start game', 'play', true)}${action('levels', 'Level select', 'levels')}${action('creator', 'Map creator', 'creator')}${action('help', 'How to play', 'help')}</div>
+    <h1><img src="${wordmark}" alt="Snake 3D"><small>Remake</small></h1>
+    <div class="actions">
+      ${action('start', 'Start game', 'play', true)}
+      ${action('levels', 'Level select', 'levels')}
+      ${action('creator', 'Map creator', 'creator')}
+      ${action('help', 'How to play', 'help')}
+      ${action('credits', 'Credits', 'credits')}
+    </div>
   </section>
   <footer><div class="record">${icon('trophy')}High score <b>${scoreText(best)}</b></div>
     <div class="keys"><kbd>↑</kbd> <kbd>↓</kbd> Navigate <kbd>Enter</kbd> Select</div></footer>`
@@ -62,6 +70,26 @@ export function selectScreen(records, collected) {
       .join('')}</div>${back}</div>`
 }
 const back = `<button class="return" data-do="back">${icon('back')} Back</button>`
+export const creditsScreen = () => `
+  <section class="acknowledgements" aria-labelledby="credits-title">
+    <div class="eyebrow">${icon('credits')} Snake 3D Remake</div>
+    <h2 id="credits-title">Credits</h2>
+    <section>
+      <h3>Original game</h3>
+      <a href="https://allaboutsymbian.com/images/ngage/manuals/User%20Manual%20snakes%20DLC.pdf" target="_blank" rel="noopener noreferrer">Snakes · N-Gage, 2005 <span aria-hidden="true">↗</span></a>
+      <p>Developed by <strong>IOMO</strong> and published by <strong>Nokia</strong>.<br>Produced by J. Dan Scott.</p>
+    </section>
+    <section>
+      <h3>Earlier remake</h3>
+      <a href="https://raddev.itch.io/n-snakes" target="_blank" rel="noopener noreferrer">N-Snakes <span aria-hidden="true">↗</span></a>
+      <p>Created by <strong>Achraf Rad</strong> (Saturn Games / Rad Games). Its vivid colors inspired our palette.</p>
+    </section>
+    <section>
+      <h3>Browser edition</h3>
+      <p>Snake 3D Remake is an independent fan project built with Three.js. Thanks to the EKA2L1 team for making the original playable today.</p>
+    </section>
+    ${back}
+  </section>`
 export const helpScreen =
   () => `<div class="sheet guide"><div class="eyebrow"><i class="bars"></i>Flight manual</div><h2>How to play</h2>
 <p>Fill the bar before time runs out. Gold diamonds give one charge. Every five in a row raises your multiplier. Empty cells break your streak.</p><p>Find a floating pink letter for 500 points and five charge. Collect N G A G E across levels to double your multiplier. Both G slots count separately.</p>

@@ -11,6 +11,7 @@ import {
   home,
   tool,
   hud,
+  creditsScreen,
   helpScreen,
   selectScreen,
   overlay,
@@ -35,11 +36,14 @@ function resize() {
   if (stage.classList.contains('map-board')) return
   // A low-resolution world with a native-resolution HUD. Keep small screens legible.
   const short = Math.min(innerWidth, innerHeight)
-  const scale = Math.min(0.9, Math.max(0.6, 320 / short), 1024 / Math.max(innerWidth, innerHeight))
-  renderer.setSize(Math.round(innerWidth * scale), Math.round(innerHeight * scale), false)
+  const scale = game
+    ? Math.min(0.9, Math.max(0.6, 320 / short), 1024 / Math.max(innerWidth, innerHeight))
+    : Math.min(0.5, 240 / short, 512 / Math.max(innerWidth, innerHeight))
+  const width = Math.round(innerWidth * scale)
+  const height = Math.round(innerHeight * scale)
+  if (stage.width !== width || stage.height !== height) renderer.setSize(width, height, false)
   nextPaint = 0
 }
-resize()
 window.addEventListener('resize', resize)
 
 let slot = '',
@@ -114,9 +118,11 @@ function show(next) {
   nextPaint = elapsed = 0
   pressed.clear()
   document.body.className = game ? 'playing ' + next : next
+  if (mode === 'home' || mode === 'play') resize()
   if (mode === 'home') main.innerHTML = home(Math.max(0, ...Object.values(records)))
   if (mode === 'creator') creator.resume()
   if (mode === 'help') main.innerHTML = helpScreen()
+  if (mode === 'credits') main.innerHTML = creditsScreen()
   if (mode === 'levels') main.innerHTML = selectScreen(records, collected)
   if (game) $('#overlay').innerHTML = mode === 'play' ? '' : overlay(mode, game)
   if (mode === 'settings') configure()
@@ -238,7 +244,7 @@ function act(id) {
   sound('click')
   if (id === 'creator') return leave('creator')
   if (id === 'menu' || id === 'back') return leave(game?.custom ? 'creator' : 'home')
-  if (id === 'levels' || id === 'help') leave(id)
+  if (id === 'levels' || id === 'help' || id === 'credits') leave(id)
   if (/^level\d+$/.test(id)) begin(+id.slice(5))
   if (id === 'start') begin(0)
   if (id === 'retry') begin(game.custom ? game.map : game.index)
@@ -305,13 +311,14 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return
   if (c === 'Escape' && mode !== 'home')
     return act(mode === 'settings' ? 'done' : mode === 'pause' ? 'resume' : 'menu')
-  const items = [...document.querySelectorAll(game ? '#overlay button' : 'main button')].filter(
-    (el) => el.offsetHeight,
-  )
-  const index = items.indexOf(document.activeElement)
-  if (c === 'Enter' || c === 'Space')
-    return act((document.activeElement.closest('button') || items[0]).dataset.do)
+  const menu = game ? $('#overlay') : main
+  if (c === 'Enter' || c === 'Space') {
+    const target = document.activeElement.closest('button, a') || menu.querySelector('button')
+    return target?.click()
+  }
   if (c.startsWith('Arrow')) {
+    const items = [...menu.querySelectorAll('button, a')].filter((el) => el.offsetHeight)
+    const index = items.indexOf(document.activeElement)
     const inc =
       (c === 'ArrowUp' || c === 'ArrowLeft' ? -1 : 1) *
       (mode === 'levels' && ['ArrowUp', 'ArrowDown'].includes(c) && innerWidth > 700 ? 2 : 1)

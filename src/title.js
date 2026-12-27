@@ -11,14 +11,14 @@ export function titleScene(parts, diamond) {
   camera.lookAt(0, 0, 0)
   const board = new T.Group()
   scene.add(board)
-  const tile = flatTile(false, 0, 0.4725)
-  const tileSets = [0x243970, 0x244682, 0x285a95, 0x2c68a4, 0x35458c, 0x333674, 0x372b66].map(
+  const tile = flatTile(false, 0, 0.45)
+  const tileSets = [0x103842, 0x106758, 0x166986, 0x245396, 0x333d83, 0x522d78, 0x672956].map(
     (color) => new T.MeshBasicMaterial({ color }),
   )
   for (let r = -3; r <= 3; r++)
     for (let q = -3; q <= 3; q++) {
       if (Math.abs(q) + Math.abs(r) > 5 || (q === -3 && r < 0) || (q === 3 && r > 1)) continue
-      const cell = new T.Mesh(tile, tileSets[Math.floor((q + r + 6) * 0.55)])
+      const cell = new T.Mesh(tile, tileSets[Math.round((q + r + 6) / 2)])
       cell.position.set(q, 0, r)
       board.add(cell)
     }
@@ -71,7 +71,7 @@ export function titleScene(parts, diamond) {
   board.add(token.object)
   return (renderer, t, aspect) => {
     const portrait = aspect <= 0.8
-    const w = portrait ? 9.7 : Math.max(17.3, aspect * 10.4)
+    const w = portrait ? Math.max(9.7, aspect * 19) : Math.max(17.3, aspect * 10.4)
     const h = w / aspect
     const x = portrait ? 0 : w * 0.227
     const y = portrait ? 0.095 * h : 0

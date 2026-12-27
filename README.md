@@ -2,9 +2,12 @@
 
 Follow a trail of diamonds, slide through a hole, and keep steering as the board flips beneath you. **Snake 3D Remake** is a single-player browser game inspired by *Snakes* on the Nokia N-Gage. It includes eight original courses and a 3D editor for building your own.
 
-![First Light gameplay with a mint snake collecting gold diamonds beside a floating pink N](docs/screenshots/first-light.png)
+<picture>
+  <source media="(max-width: 480px)" srcset="docs/screenshots/main-menu-portrait.png">
+  <img src="docs/screenshots/main-menu.png" alt="Snake 3D Remake main menu with pixel lettering and a mint snake winding across a floating board">
+</picture>
 
-[Quick start](#quick-start) · [Controls](#controls) · [Map Creator](#map-creator) · [Player guide](docs/player-guide.md) · [Development](#development)
+[Quick start](#quick-start) · [Controls](#controls) · [Map Creator](#map-creator) · [Player guide](docs/player-guide.md) · [Development](#development) · [Credits](#credits)
 
 ## Quick start
 
@@ -20,6 +23,8 @@ Open the local URL Vite prints, usually [http://localhost:5173](http://localhost
 For offline play, run `npm run build` and open `Snake-3D-Remake.html` in your browser.
 
 ## How to play
+
+![First Light gameplay with a mint snake collecting gold diamonds beside a floating pink N](docs/screenshots/first-light.png)
 
 Fill the charge bar before the timer runs out. Chain diamonds to grow your snake and raise your multiplier. A pink letter gives five charge and 500 points. Collect all five **N G A G E** letters across the campaign to double your multiplier.
 
@@ -87,12 +92,24 @@ For gameplay or editor changes, include a regression test and run the relevant b
 
 For bug reports, include the course or exported map, browser, input method, and steps to reproduce the issue.
 
+## Credits
+
+Open **Credits** on the main menu to see the games that inspired this project.
+
+![In-game credits with links to the original manual and the N-Snakes project](docs/screenshots/credits.png)
+
+- **[Snakes for Nokia N-Gage (2005)](https://allaboutsymbian.com/images/ngage/manuals/User%20Manual%20snakes%20DLC.pdf)** was developed by **IOMO**, produced by **J. Dan Scott**, and published by **Nokia**. Its two-sided courses, low chase camera, and angular snake inspired this browser game. The original manual lists the full team on page 8.
+- **[N-Snakes](https://raddev.itch.io/n-snakes)** is an earlier remake for Windows and Android by **[Achraf Rad](https://raddev.itch.io/)**, who publishes as **Saturn Games / Rad Games**. The contrast between its bright pickups and darker tiles influenced our palette.
+- **Snake 3D Remake** is an independent fan project built with [Three.js](https://threejs.org/). Thanks to the [EKA2L1 team](https://github.com/EKA2L1/EKA2L1) for making it possible to study the original game.
+
 ## Field observations
 
 The opening course of the 2005 N-Gage game was studied in [EKA2L1](https://github.com/EKA2L1/EKA2L1). The study reached 200 points on **Initial** before time ran out. The opening sketch is partial. Open `Field-study.html` after building to see the sketch, snake proportions, and an interactive atlas of the remake’s courses.
 
 The monochrome opening, dark grid seams, and tapered silhouette informed the visual design. The remake uses its own models, courses, scoring, and timing. It renders the scene at up to 30 FPS with subtle pixelation while keeping the interface sharp and input responsive.
 
-Reference material includes [All About Symbian on the letters](https://www.allaboutsymbian.com/reviews/item/Snakes.php), [GameSpot on timed objectives and multipliers](https://www.gamespot.com/reviews/snakes-review/1900-6117072/), [All About N-Gage on holes](https://www.allaboutngage.com/reviews/item/Snakes1.php), and the [N-Snakes gallery](https://raddev.itch.io/n-snakes).
+The [archived N-Gage screenshots](https://allaboutsymbian.com/n-gage-games/original/item/snakes.php) show a low-poly arcade maze suspended in darkness. Colored tiles recede toward a black horizon, wide gaps define each lane, and bright outlines separate the snake from the floor. Our menu carries those contrasts into a pixelated 3D board with a custom stepped wordmark.
+
+Further reading includes [All About Symbian on the letters](https://www.allaboutsymbian.com/reviews/item/Snakes.php), [GameSpot on timed objectives and multipliers](https://www.gamespot.com/reviews/snakes-review/1900-6117072/), and [All About N-Gage on holes](https://www.allaboutngage.com/reviews/item/Snakes1.php).
 
 See the [Symbian emulator guide](docs/symbian-emulator.md) for the original game setup. This repository includes no original game files, phone ROM, or emulator. The build includes third-party notices for Three.js and the bundled fonts.
