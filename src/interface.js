@@ -34,7 +34,7 @@ export const tool = (id, label, symbol) =>
   `<button aria-label="${label}" title="${label}" data-do="${id}">${icon(symbol)}</button>`
 export const scoreText = (n) => String(n).padStart(6, '0')
 export const home = (best) => `<section class="menu">
-    <h1><img src="${wordmark}" alt="Snake 3D"><small>Remake</small></h1>
+    <h1><img src="${wordmark}" alt="Snakes 3D"> <small>Remake</small></h1>
     <div class="actions">
       ${action('start', 'Start game', 'play', true)}
       ${action('levels', 'Level select', 'levels')}
@@ -72,7 +72,7 @@ export function selectScreen(records, collected) {
 const back = `<button class="return" data-do="back">${icon('back')} Back</button>`
 export const creditsScreen = () => `
   <section class="acknowledgements" aria-labelledby="credits-title">
-    <div class="eyebrow">${icon('credits')} Snake 3D Remake</div>
+    <div class="eyebrow">${icon('credits')} Snakes 3D Remake</div>
     <h2 id="credits-title">Credits</h2>
     <section>
       <h3>Original game</h3>
@@ -86,7 +86,7 @@ export const creditsScreen = () => `
     </section>
     <section>
       <h3>Browser edition</h3>
-      <p>Snake 3D Remake is an independent fan project built with Three.js. Thanks to the EKA2L1 team for making the original playable today.</p>
+      <p>Snakes 3D Remake is an independent fan project built with Three.js. Thanks to the EKA2L1 team for making the original playable today.</p>
     </section>
     ${back}
   </section>`

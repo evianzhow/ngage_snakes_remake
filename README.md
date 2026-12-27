@@ -1,10 +1,10 @@
-# Snake 3D Remake
+# Snakes 3D Remake
 
-Follow a trail of diamonds, slide through a hole, and keep steering as the board flips beneath you. **Snake 3D Remake** is a single-player browser game inspired by *Snakes* on the Nokia N-Gage. It includes eight original courses and a 3D editor for building your own.
+Follow a trail of diamonds, slide through a hole, and keep steering as the board flips beneath you. **Snakes 3D Remake** is a single-player browser game inspired by *Snakes* on the Nokia N-Gage. It includes eight original courses and a 3D editor for building your own.
 
 <picture>
   <source media="(max-width: 480px)" srcset="docs/screenshots/main-menu-portrait.png">
-  <img src="docs/screenshots/main-menu.png" alt="Snake 3D Remake main menu with pixel lettering and a mint snake winding across a floating board">
+  <img src="docs/screenshots/main-menu.png" alt="Snakes 3D Remake main menu with pixel lettering and a mint snake winding across a floating board">
 </picture>
 
 [**Play online**](https://evianzhow.github.io/ngage_snakes_remake/) · [Quick start](#quick-start) · [Controls](#controls) · [Map Creator](#map-creator) · [Player guide](docs/player-guide.md) · [Development](#development) · [Credits](#credits)
@@ -106,7 +106,7 @@ Open **Credits** on the main menu to see the games that inspired this project.
 
 - **[Snakes for Nokia N-Gage (2005)](https://allaboutsymbian.com/images/ngage/manuals/User%20Manual%20snakes%20DLC.pdf)** was developed by **IOMO**, produced by **J. Dan Scott**, and published by **Nokia**. Its two-sided courses, low chase camera, and angular snake inspired this browser game. The original manual lists the full team on page 8.
 - **[N-Snakes](https://raddev.itch.io/n-snakes)** is an earlier remake for Windows and Android by **[Achraf Rad](https://raddev.itch.io/)**, who publishes as **Saturn Games / Rad Games**. The contrast between its bright pickups and darker tiles influenced our palette.
-- **Snake 3D Remake** is an independent fan project built with [Three.js](https://threejs.org/). Thanks to the [EKA2L1 team](https://github.com/EKA2L1/EKA2L1) for making it possible to study the original game.
+- **Snakes 3D Remake** is an independent fan project built with [Three.js](https://threejs.org/). Thanks to the [EKA2L1 team](https://github.com/EKA2L1/EKA2L1) for making it possible to study the original game.
 
 ## Field observations
 

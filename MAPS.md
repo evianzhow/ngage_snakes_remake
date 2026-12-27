@@ -1,4 +1,4 @@
-# Snake 3D Remake map format
+# Snakes 3D Remake map format
 
 A map is a versioned JSON document. The editor, library, game and atlas use the same tile data. The eight built-in documents are in [campaign.json](src/maps/campaign.json). A custom file contains one document.
 

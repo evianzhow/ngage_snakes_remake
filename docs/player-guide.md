@@ -1,4 +1,4 @@
-# Snake 3D Remake player guide
+# Snakes 3D Remake player guide
 
 [Run the game](../README.md#quick-start) · [Playing](#playing) · [Courses](#courses) · [Map Creator](#map-creator)
 

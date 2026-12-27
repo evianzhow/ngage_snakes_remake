@@ -1,6 +1,6 @@
 # Run Nokia Snakes (2005) in EKA2L1
 
-Use this guide to play the original N-Gage game alongside the [field observations](../README.md#field-observations). Snakes runs natively on Symbian Series 60 v1. A Java ME emulator will report a missing MIDlet manifest if you give it the game archive. To run **Snake 3D Remake** in a browser, see [Development](../README.md#development).
+Use this guide to play the original N-Gage game alongside the [field observations](../README.md#field-observations). Snakes runs natively on Symbian Series 60 v1. A Java ME emulator will report a missing MIDlet manifest if you give it the game archive. To run **Snakes 3D Remake** in a browser, see [Development](../README.md#development).
 
 The field study reached Level 1, **Initial**, on Linux x86-64 with EKA2L1 build `master-847a4d6b3`, a Nokia N-Gage RH-29 ROM and Snakes v0.2.1.9. The emulator, ROM and game files are separate downloads or device backups. None are included in this repository.
 
