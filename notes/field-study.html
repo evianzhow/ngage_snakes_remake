@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snakes field notes and Snake 3D Remake course maps</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1024px;padding:4vw;background:#080d1d;color:#f6faff;font:16px/1.55 system-ui,sans-serif}
+h1,h2{letter-spacing:-.042em;line-height:1.08;margin:.3em 0 .6em}
+h1{font-size:clamp(35px,5vw,64px)}h2{font-size:clamp(26px,4vw,38px)}
+h3{font-size:20px;line-height:1.22;margin-top:0}
+p{color:#c1cee1;max-width:76ch}
+section{padding:28px 0;border-top:1px solid #29425b;margin-top:34px}
+b,a,label{color:#35e1da}
+.tag{color:#3be9db;font:700 13px/1.6 monospace;text-transform:uppercase;letter-spacing:.13em}
+small{color:#9caecb}
+svg{width:100%;height:auto;display:block}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+article{background:#0e1930;padding:22px}
+article p{margin-bottom:0}
+button,select{color:white;min-height:42px;border:1px solid #446282;background:#122443;font:inherit;padding:5px 10px;cursor:pointer}
+input{width:100%;accent-color:#27ddd1}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+output{margin-left:auto;font:14px monospace}
+.faces{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.faces>div{background:#0c162c;padding:12px}
+.faces b{font-size:14px}
+.legend{display:flex;gap:12px 20px;flex-wrap:wrap;font-size:14px;color:#b7c9de}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px}
+@media(max-width:660px){aside,.faces{grid-template-columns:1fr}article{padding:14px}output{margin-left:0}.figure{overflow:auto}.figure svg{min-width:570px}}
+</style>
+<div class="tag">Play study &nbsp; / &nbsp; 01</div>
+<h1>Reading a moving grid</h1>
+<p>I ran the archived 2005 <i>Snakes</i> build on an emulated Nokia N-Gage in EKA2L1. I made several runs on the opening board, “Initial”. I reached the time limit and the high-score screen with 200 points. My direct observations cover the first level only.</p>
+<div class="figure">
+<svg viewBox="0 0 880 420" role="img" aria-label="Partial survey of Initial. The first lane crosses a star. A green pickup and purple walled pocket were visible on the left. The tail reappeared ahead on a straight run.">
+<defs>
+<pattern id="tiles" width="34" height="34" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="31" height="31" fill="#1b2a46"/></pattern>
+<pattern id="hidden" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#1a2841" stroke-width="2"/></pattern>
+</defs>
+<rect width="880" height="420" fill="#101b30"/>
+<g transform="translate(24 22)">
+<rect width="408" height="374" fill="url(#hidden)"/>
+<path fill="url(#tiles)" d="M204 0H340V340H238V238H34V68H204Z"/>
+<path d="M289 330V58" stroke="#29e5d2" stroke-width="6"/>
+<path d="M289 38l-12 26h24z" fill="#29e5d2"/>
+<path d="M289 187H155V85" fill="none" stroke="#76c8fb" stroke-width="4" stroke-dasharray="7 6"/>
+<g fill="#ac82dc">
+<rect x="37" y="105" width="96" height="27"/><rect x="37" y="135" width="27" height="37"/><rect x="37" y="176" width="96" height="27"/>
+</g>
+<text x="83" y="163" font-size="24" font-weight="bold" fill="#f5aeeb">N</text>
+<path d="M289 234l6 14 12 7-12 5-6 14-6-14-12-5 12-7z" fill="#f9d668"/>
+<path d="M221 92L232 104 221 116 210 104Z" fill="#6ae197"/>
+<g font-family="monospace" font-size="16" fill="white" font-weight="bold">
+<text x="276" y="362">START</text>
+<text x="308" y="60">A</text>
+<text x="238" y="105">B</text>
+<text x="114" y="159">C</text>
+<text x="310" y="261">D</text>
+</g>
+</g>
+<g font-family="system-ui" font-size="17" fill="#f0f5ff">
+<text x="466" y="55" font-weight="bold">A   /   Wraparound</text>
+<text x="466" y="81" fill="#b2c5e2">My own tail came into view ahead.</text>
+<text x="466" y="137" font-weight="bold">B   /   Green pickup</text>
+<text x="466" y="163" fill="#b2c5e2">Offset a few lanes to the left.</text>
+<text x="466" y="217" font-weight="bold">C   /   Letter pocket</text>
+<text x="466" y="243" fill="#b2c5e2">Purple walls framed the N.</text>
+<text x="466" y="269" fill="#b2c5e2">I saw it from more than one heading.</text>
+<text x="466" y="324" font-weight="bold">D   /   First star</text>
+<text x="466" y="350" fill="#b2c5e2">Directly ahead. The score rose to 200</text>
+<text x="466" y="375" fill="#b2c5e2">and the energy indicator filled.</text>
+</g>
+</svg></div>
+<p><small>Field sketch assembled from repeated passes. Cyan marks the starting lane, dashes mark the side survey and hatching marks unobserved space. Distances and wall openings are approximate. The drawing does not establish the board dimensions or an exact path to the letter.</small></p>
+<section>
+<div class="tag">Visual observations</div>
+<h2>What survives at speed</h2>
+<aside>
+<article><h3>Outline first, color second</h3><p>The opening tip appeared above a small, tilted color board. After a brief cut to black, the camera moved around white wireframe tiles. The timer and level objective appeared before motion began. Color arrived as the view moved behind the snake.</p></article>
+<article><h3>Separate the landmarks</h3><p>Green, blue and yellow regions made repeated passes recognizable. Black seams marked every lane. Purple structures and pickups were visible well before a turn.</p></article>
+<article><h3>One readable silhouette</h3><p>The red head had a pointed tip and broader shoulders. Pale seams divided a narrow connected body into links. Viewed from the side, the end narrowed sharply. Its outline made a returning tail easy to distinguish from food.</p></article>
+<article><h3>Keep the center clear</h3><p>The score, multiplier and blue objective bar stayed above the route. The clock and energy indicators occupied the lower corners. During turns the board rotated underneath that fixed information.</p></article>
+</aside>
+<p>The <a href="https://www.allaboutsymbian.com/reviews/item/Snakes.php">2005 All About Symbian review</a> describes the later G, A, G and E pieces. <a href="https://www.gamespot.com/reviews/snakes-review/1900-6117072/">GameSpot</a> associates the word with increased scoring multipliers. The <a href="https://www.allaboutngage.com/reviews/item/Snakes1.php">later handset review</a> describes dropping through openings. I did not directly verify the completed word bonus or the later levels.</p>
+</section>
+<section>
+<div class="tag">Snake 3D Remake &nbsp; / &nbsp; Silhouette</div>
+<h2>Read the direction in a single glance</h2>
+<svg viewBox="0 0 820 230" role="img" aria-label="Top view of the Snake 3D Remake snake at 140 units per tile. A one-tile taper, three thin links and a wider dart head.">
+<rect width="820" height="230" fill="#0c162c"/>
+<path d="M0 45H820M0 185H820M60 0V230M200 0V230M340 0V230M480 0V230M620 0V230M760 0V230" fill="none" stroke="#203858" stroke-width="2"/>
+<path d="M54.4 115L200 88.12H636V141.88H200Z" fill="#08bcbd" stroke="#d0ffff" stroke-width="3"/>
+<path d="M54.4 115L200 89.62H636V115Z" fill="#18ded2"/>
+<path d="M200 89V141M340 89V141M480 89V141" stroke="#afffff" stroke-width="5"/>
+<path d="M610 64.6L778 115L610 165.4L632.4 115Z" fill="#08a9ad" stroke="#e3ffff" stroke-width="3"/>
+<path d="M611.5 66.6L773 115H653.4Z" fill="#55ffee"/>
+<path d="M611.5 163.4L773 115H653.4Z" fill="#0edfcc"/>
+<path d="M643.3 86.2L690.92 102.12L653.96 96.1ZM643.3 143.8L690.92 127.88L653.96 133.9Z" fill="#003846"/>
+<g fill="#c1cee1" font-size="21" text-anchor="middle" font-weight="600">
+<text x="130" y="31">Taper</text><text x="410" y="31">Body width</text><text x="690" y="31">Shoulders</text>
+<text x="130" y="217">1.04 tiles</text><text x="410" y="217">0.384 tile</text><text x="690" y="217">0.72 tile</text>
+</g>
+</svg>
+<p>These proportions come from Snake 3D Remake’s model. The head spans almost twice the width of a link. The pale seams mark distance traveled, while the continuous edges let you follow the body around a sharp turn. Only the last tile tapers, so the tail reads differently from the head even at a distance.</p>
+</section>
+<section>
+<div class="tag">Snake 3D Remake &nbsp; / &nbsp; Interactive atlas</div>
+<h2>Follow both faces</h2>
+<p>These are the eight original Snake 3D Remake boards. Drag the slider to trace the main route from spawn and reveal nearby cells. Choose “Full map” to see the optional detour. The two faces share coordinates so each hole lines up.</p>
+<div class="controls"><select aria-label="Course" id="level"></select><button id="survey">Explore</button><button id="all">Full map</button><output id="status"></output></div>
+<input type="range" value="0" min="0" id="step" aria-label="Exploration step">
+<div class="faces"><div><b>TOP</b><svg id="topFace" viewBox="-13 -13 26 26"></svg></div><div><b>UNDERSIDE</b><svg id="bottom" viewBox="-13 -13 26 26"></svg></div></div>
+<div class="legend">
+<span><i style="background:#2ae0cf"></i>Route</span><span><i style="background:#ff647a"></i>Letter</span>
+<span><i style="background:#b22551"></i>Hard wall</span><span><i style="background:#ec8c9f"></i>Breakable wall</span>
+<span><i style="background:#ca96ff"></i>Hole</span><span><i style="background:#60bfff"></i>Speed pad</span>
+</div>
+<p><small id="details"></small></p>
+</section>
+<script>
+const data=/*COURSES*/[]
+const $=id=>document.getElementById(id)
+const step=$('step')
+let showAll=true
+data.forEach((course,i)=>$('level').add(new Option('0'+(i+1)+'   '+course.name,i)))
+function render(){
+ const board=data[+$('level').value]
+ const end=+step.value,route=board.path.slice(0,end+1)
+ const [x,y,side]=route.at(-1)
+ $('status').textContent=showAll?'Full route':(end+' / '+step.max+'   '+(side===1?'Top':'Underside'))
+ for(const s of [1,-1]){
+   const cell=(cx,cy,r,col,stroke='none')=>{
+     let n=board.hex?6:4
+     let pts=Array.from({length:n},(_,i)=>{
+       const a=2*Math.PI*i/n+(board.hex?0:Math.PI/4)
+       return [cx+r*Math.cos(a),cy+r*Math.sin(a)].join(',')
+     })
+     return '<polygon points="'+pts.join(' ')+'" fill="'+col+'" stroke="'+stroke+'" stroke-width=".095"/>'
+   }
+   let svg=''
+   if(s===-1&&!board.dual)svg='<text text-anchor="middle" fill="#7692bb" font-size="1.15">Single surface</text>'
+   for(const [cx,cy,f,type] of board.cells){
+     if(s!==f||!showAll&&!route.some(([u,v,k])=>k===s&&Math.hypot(u-cx,v-cy)<4.8))continue
+     svg+=cell(cx,cy,board.hex?.535:.65,({wall:'#b22551',soft:'#ec8c9f',pad:'#60bfff',token:'#ff647a'})[type]||(s===1?'#244470':'#432e68'))
+     if(type==='hole')svg+=cell(cx,cy,.44,'#000','#d4aaff')
+     if(type==='token')svg+='<text x="'+cx+'" y="'+(cy+.26)+'" font-size=".7" font-weight="800" text-anchor="middle" fill="#101625">'+board.letter+'</text>'
+   }
+   for(let i=1;i<route.length;i++){
+    const [a,b,c]=route[i-1],[d,e,f]=route[i]
+    if(c===s)svg+='<path d="M'+a+' '+b+' L'+d+' '+e+'" stroke="#2ae0cf" stroke-width=".18"/>'
+    if(f!==c)svg+=cell(d,e,.3,'#dcb6ff')
+   }
+   if(side===s)svg+=cell(x,y,.4,'white')
+   $(s===1?'topFace':'bottom').innerHTML=svg
+ }
+ $('details').textContent=board.hint+'  '+board.count+' interior holes. '+board.walls+' wall cells across playable faces.'
+}
+function load(){step.max=data[+$('level').value].path.length-1;step.value=step.max;showAll=true;render()}
+$('level').onchange=load
+$('all').onclick=load
+$('survey').onclick=()=>{showAll=false;step.value=0;render()}
+step.oninput=()=>{showAll=false;render()}
+load()
+</script>
+</html>

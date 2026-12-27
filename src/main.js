@@ -1,0 +1,407 @@
+import { createEditor } from './editor/controller.js'
+import '@fontsource/orbitron/latin-900.css'
+import '@fontsource/orbitron/latin-700.css'
+import '@fontsource/space-grotesk/latin-600.css'
+import '@fontsource/space-mono/latin-700.css'
+import './style.css'
+import * as T from 'three'
+import { snakeModels, gem } from './models.js'
+import { titleScene } from './title.js'
+import {
+  home,
+  tool,
+  hud,
+  helpScreen,
+  selectScreen,
+  overlay,
+  scoreText,
+  timeText,
+} from './interface.js'
+import { Run, fullSet } from './game.js'
+import { wake, music, audio, sound } from './audio.js'
+import { createArena } from './arena.js'
+import { binding, configScreen, resetKeys, assign, actionFor, codeFor } from './controls.js'
+
+const stage = document.querySelector('#stage')
+const renderer = new T.WebGLRenderer({ canvas: stage, antialias: true, alpha: true })
+const parts = snakeModels(),
+  diamond = gem()
+const title = titleScene(parts, diamond)
+const framePeriod = 1000 / 30
+const previewDuration = 3.25
+let nextPaint = 0,
+  elapsed = 0
+function resize() {
+  if (stage.classList.contains('map-board')) return
+  // A low-resolution world with a native-resolution HUD. Keep small screens legible.
+  const short = Math.min(innerWidth, innerHeight)
+  const scale = Math.min(0.9, Math.max(0.6, 320 / short), 1024 / Math.max(innerWidth, innerHeight))
+  renderer.setSize(Math.round(innerWidth * scale), Math.round(innerHeight * scale), false)
+  nextPaint = 0
+}
+resize()
+window.addEventListener('resize', resize)
+
+let slot = '',
+  returnMode = 'home'
+function configure(selected = '', feedback = '') {
+  slot = selected
+  const container = game ? $('#overlay') : main
+  const position = container.querySelector('.config')?.scrollTop || 0
+  container.innerHTML = configScreen(slot, feedback, hints)
+  container.querySelector('.config').scrollTop = position
+}
+const $ = (s) => document.querySelector(s)
+const main = $('main'),
+  tools = $('#tools')
+let game,
+  arena,
+  previewLeft = 0,
+  mode,
+  previous = 0,
+  notice = '',
+  noticeTime = 0,
+  records = {},
+  collected = 0,
+  hints = false,
+  enabled = true
+const pressed = new Set()
+let speedLock = ''
+const touchLayout = matchMedia('(any-pointer: coarse), (max-width: 700px)')
+function setSpeedLock(id) {
+  speedLock = id
+  for (const button of document.querySelectorAll('.touch .speed'))
+    button.setAttribute('aria-pressed', String(button.dataset.do === id))
+}
+touchLayout.addEventListener('change', () => {
+  if (!touchLayout.matches) setSpeedLock('')
+})
+// Retain the original storage keys so existing scores and bindings carry over.
+try {
+  hints = localStorage.getItem('coilshift-hints') === 'on'
+  collected = Number(localStorage.getItem('coilshift-letters')) & fullSet
+  records = JSON.parse(localStorage.getItem('coilshift-scores') || '{}')
+  enabled = localStorage.getItem('coilshift-sound') !== 'off'
+} catch {}
+audio(enabled)
+function setHints(value) {
+  hints = value
+  noticeTime = 0
+  try {
+    localStorage.setItem('coilshift-hints', hints ? 'on' : 'off')
+  } catch {}
+}
+const creator = createEditor(main, begin, () => leave('home'), { renderer, parts, diamond, resize })
+function toolbar() {
+  if (mode === 'creator') {
+    tools.replaceChildren()
+    return
+  }
+  tools.innerHTML =
+    (['home', 'pause', 'help'].includes(mode) ? tool('settings', 'Configuration', 'gear') : '') +
+    tool('sound', enabled ? 'Mute sound' : 'Enable sound', enabled ? 'sound' : 'mute') +
+    (document.fullscreenEnabled
+      ? tool(
+          'screen',
+          document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen',
+          document.fullscreenElement ? 'contract' : 'expand',
+        )
+      : '') +
+    (mode === 'play' ? tool('pause', 'Pause', 'pause') : '')
+}
+function show(next) {
+  mode = next
+  nextPaint = elapsed = 0
+  pressed.clear()
+  document.body.className = game ? 'playing ' + next : next
+  if (mode === 'home') main.innerHTML = home(Math.max(0, ...Object.values(records)))
+  if (mode === 'creator') creator.resume()
+  if (mode === 'help') main.innerHTML = helpScreen()
+  if (mode === 'levels') main.innerHTML = selectScreen(records, collected)
+  if (game) $('#overlay').innerHTML = mode === 'play' ? '' : overlay(mode, game)
+  if (mode === 'settings') configure()
+  toolbar()
+}
+function begin(source) {
+  arena?.dispose()
+  game = new Run(source, event, collected)
+  arena = createArena(game, parts, diamond, previewDuration)
+  main.innerHTML = hud(game)
+  setSpeedLock('')
+  previewLeft = previewDuration
+  noticeTime = 0
+  show('play')
+  refresh()
+}
+function leave(next) {
+  arena?.dispose()
+  arena = null
+  game = null
+  show(next)
+}
+function event(kind, k) {
+  if (kind === 'impact') {
+    arena.fracture(k)
+    sound(k.kind === 'block' ? 'damage' : k.kind, game.streak + 1)
+    return
+  }
+  if (!['gem', 'piece', 'damage', 'solid'].includes(kind)) sound(kind, game.streak)
+  if (kind === 'piece' && game.custom) {
+    notice = 'Bonus +500 · 5 charge'
+    noticeTime = 1.6
+    return
+  }
+  if (kind === 'piece') {
+    const finished = collected !== fullSet && game.collected === fullSet
+    collected = game.collected
+    try {
+      localStorage.setItem('coilshift-letters', String(collected))
+    } catch {}
+    notice = finished ? 'N G A G E   ·   Double score' : game.piece + '   +500   ·   5 charge'
+    noticeTime = 1.6
+    return
+  }
+  if (game.ended) {
+    if (!game.custom && kind === 'won' && game.score > (records[game.index] || 0)) {
+      records[game.index] = game.score
+      try {
+        localStorage.setItem('coilshift-scores', JSON.stringify(records))
+      } catch {}
+    }
+    show(kind)
+  } else if (kind !== 'gem') {
+    if (['damage', 'wall', 'tail', 'solid'].includes(kind)) arena.hit()
+    notice = {
+      flip: game.body[0].s === 1 ? 'Underside' : 'Top side',
+      solid: 'Barrier  −1 shield',
+      damage: 'Block hit  −1 shield',
+      tail: 'Tail hit  −1 shield',
+      wall: 'Edge hit  −1 shield',
+      boost: 'Speed boost',
+    }[kind]
+    noticeTime = 1.4
+  }
+}
+function act(id) {
+  wake()
+  if (id === 'settings') {
+    returnMode = mode
+    show('settings')
+    return
+  }
+  if (id === 'done') {
+    slot = ''
+    show(returnMode)
+    return
+  }
+  if (id.startsWith('bind-')) {
+    configure(slot === id ? '' : id)
+    return
+  }
+  if (id === 'hints') {
+    setHints(!hints)
+    configure()
+    $('[data-do="hints"]').focus({ preventScroll: true })
+    return
+  }
+  if (id === 'defaults') {
+    resetKeys()
+    setHints(false)
+    configure('', 'Defaults restored.')
+    return
+  }
+  if (id === 'sound') {
+    enabled = !enabled
+    audio(enabled)
+    toolbar()
+    try {
+      localStorage.setItem('coilshift-sound', enabled ? 'on' : 'off')
+    } catch {}
+    sound('click')
+    return
+  }
+  if (id === 'screen') {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    else document.documentElement.requestFullscreen().catch(() => {})
+    return
+  }
+  if (mode === 'play' && ['left', 'right', 'sharpL', 'sharpR'].includes(id)) {
+    game.steer({ left: -1, right: 1, sharpL: -2, sharpR: 2 }[id])
+    sound('turn')
+    return
+  }
+  if (mode === 'play' && (id === 'fast' || id === 'slow')) {
+    setSpeedLock(speedLock === id ? '' : id)
+    sound('click')
+    return
+  }
+  sound('click')
+  if (id === 'creator') return leave('creator')
+  if (id === 'menu' || id === 'back') return leave(game?.custom ? 'creator' : 'home')
+  if (id === 'levels' || id === 'help') leave(id)
+  if (/^level\d+$/.test(id)) begin(+id.slice(5))
+  if (id === 'start') begin(0)
+  if (id === 'retry') begin(game.custom ? game.map : game.index)
+  if (id === 'next') begin(game.index + 1)
+  if (id === 'pause') show('pause')
+  if (id === 'resume') show('play')
+}
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('button')
+  if (!button?.dataset.do) return
+  // Touch controls act immediately on pointerdown. Accept assistive clicks too.
+  if (button.closest('.touch') && e.detail !== 0) return
+  act(button.dataset.do)
+})
+document.addEventListener('pointerdown', (e) => {
+  if (mode !== 'play' || e.button !== 0) return
+  const b = e.target.closest('button')
+  if (!b && previewLeft > 0) {
+    previewLeft = 0
+    return
+  }
+  if (!b) act(e.clientX < innerWidth / 2 ? 'left' : 'right')
+  else if (b.closest('.touch')) act(b.dataset.do)
+})
+window.addEventListener('keydown', (e) => {
+  if (mode === 'creator') return creator.keydown(e)
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  const c = codeFor(e)
+  if (mode === 'settings' && slot) {
+    e.preventDefault()
+    if (e.repeat) return
+    const selected = slot
+    if (c === 'Escape') configure()
+    else {
+      const error = assign(slot, c)
+      if (error) return configure(slot, error)
+      configure('', 'Controls saved.')
+    }
+    document.querySelector('[data-do="' + selected + '"]').focus()
+    return
+  }
+  const mapped = c === 'Escape' ? 'pause' : actionFor(c)
+  if (mode === 'play') {
+    if (previewLeft > 0 && mapped !== 'pause') {
+      if (c === 'Enter' && !e.repeat) previewLeft = 0
+      if (mapped || c === 'Enter') e.preventDefault()
+      return
+    }
+    if (!mapped) return
+    e.preventDefault()
+    if (e.repeat) return
+    if (mapped === 'slow' || mapped === 'fast') pressed.add(c)
+    else act(mapped)
+    return
+  }
+  if (mode === 'pause' && mapped === 'pause' && !document.activeElement.closest('button')) {
+    e.preventDefault()
+    if (!e.repeat) act('resume')
+    return
+  }
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space', 'Enter', 'Escape'].includes(c))
+    return
+  e.preventDefault()
+  if (e.repeat) return
+  if (c === 'Escape' && mode !== 'home')
+    return act(mode === 'settings' ? 'done' : mode === 'pause' ? 'resume' : 'menu')
+  const items = [...document.querySelectorAll(game ? '#overlay button' : 'main button')].filter(
+    (el) => el.offsetHeight,
+  )
+  const index = items.indexOf(document.activeElement)
+  if (c === 'Enter' || c === 'Space')
+    return act((document.activeElement.closest('button') || items[0]).dataset.do)
+  if (c.startsWith('Arrow')) {
+    const inc =
+      (c === 'ArrowUp' || c === 'ArrowLeft' ? -1 : 1) *
+      (mode === 'levels' && ['ArrowUp', 'ArrowDown'].includes(c) && innerWidth > 700 ? 2 : 1)
+    items[((index < 0 ? 0 : index) + inc + items.length) % items.length].focus()
+  }
+})
+window.addEventListener('keyup', (e) => pressed.delete(codeFor(e)))
+window.addEventListener('blur', () => {
+  if (mode === 'play') show('pause')
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'play') show('pause')
+})
+document.addEventListener('fullscreenchange', toolbar)
+function write(selector, value) {
+  const element = $(selector)
+  if (element.textContent !== String(value)) element.textContent = value
+}
+function refresh() {
+  const g = game
+  document.body.classList.toggle('survey', previewLeft > 0)
+  document.body.classList.toggle('intro', !previewLeft && g.countdown > 1.73)
+  if (previewLeft > 0) {
+    const fade = Math.min(1, previewLeft / 0.16)
+    document.body.style.setProperty('--preview-opacity', fade)
+    $('#preview-hint').textContent = courseHint(g.level)
+    return
+  }
+  write(
+    '#face',
+    (g.level.hex ? 'Hex' : 'Square') +
+      ' grid' +
+      (g.level.dual ? (g.body[0].s === 1 ? '  /  Top' : '  /  Underside') : ''),
+  )
+  write('#score', scoreText(g.score))
+  write('#multi', '×' + g.multi)
+  write('#timer', timeText(g.time))
+  $('#timer').classList.toggle('danger', g.time <= 10)
+  write('#progress', g.progressUnits + ' / ' + g.total)
+  for (const [i, el] of document.querySelectorAll('.score .letters span').entries()) {
+    el.classList.toggle('found', !!(g.collected & (1 << i)))
+    el.classList.toggle('active', i === g.slot && !g.gotPiece)
+  }
+  write('#shields', '◆'.repeat(g.shields) + '◇'.repeat(3 - g.shields))
+  $('#fill').style.width = (100 * g.progressUnits) / g.total + '%'
+  let message = g.countdown > 0 ? '<strong>' + Math.ceil(g.countdown) + '</strong>' : ''
+  if (hints) {
+    if (noticeTime > 0) message += notice
+    else if (!g.next && !g.countdown) message = 'Turn now'
+  }
+  const callout = $('#callout')
+  if (callout.innerHTML !== message) callout.innerHTML = message
+}
+function courseHint(level) {
+  if (touchLayout.matches && level.hint.includes('{slow}'))
+    return 'Blue pads accelerate. Tap Brake to lock it, then tap again to cruise.'
+  if (game.custom) return level.hint
+  return level.hint.replace(/\{(\w+)\}/g, (_, id) => {
+    if (touchLayout.matches) return { sharpL: '‹‹', sharpR: '››' }[id]
+    return binding(id)
+  })
+}
+function frame(ms) {
+  requestAnimationFrame(frame)
+  const dt = Math.min(0.15, (ms - previous) / 1000)
+  previous = ms
+  // Input, audio and the movement clock continue between rendered frames.
+  if (mode === 'play' && previewLeft > 0) {
+    previewLeft = Math.max(0, previewLeft - dt)
+  } else if (mode === 'play') {
+    // A held key temporarily overrides the touch lock.
+    const input = Array.from(pressed, actionFor)
+    const pace = input.includes('slow') ? 'slow' : input.includes('fast') ? 'fast' : speedLock
+    const speed = pace === 'slow' ? 0.54 : pace === 'fast' ? 1.74 : 1
+    noticeTime -= dt
+    game.update(dt, speed)
+    elapsed += dt
+  }
+  music(mode === 'play')
+  if (ms + 0.1 < nextPaint) return
+  if (!nextPaint || ms - nextPaint >= framePeriod) nextPaint = ms
+  nextPaint += framePeriod
+  if (mode === 'creator') return creator.frame(ms)
+  const ratio = innerWidth / innerHeight
+  if (game) {
+    if (previewLeft > 0) arena.preview(renderer, ratio, 1 - previewLeft / previewDuration)
+    else arena.draw(renderer, elapsed, ratio)
+    refresh()
+  } else title(renderer, ms / 1000, ratio)
+  elapsed = 0
+}
+show('home')
+requestAnimationFrame(frame)

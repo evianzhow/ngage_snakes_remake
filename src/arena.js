@@ -1,0 +1,220 @@
+import * as T from 'three'
+import { holeKey } from './maps/grid.js'
+import { align, createPlayfield } from './playfield.js'
+import { fragments } from './fragments.js'
+
+const V = (...args) => new T.Vector3(...args)
+const smooth = (x) => x * x * (3 - 2 * x)
+const forward = (a) => V(Math.sin(a), 0, -Math.cos(a))
+const yAxis = V(0, 1, 0)
+const approach = 0.32
+const pitch = (u, hole) => Math.PI * smooth(hole ? Math.max(0, (u - approach) / (1 - approach)) : u)
+export function createArena(game, parts, diamond, previewDuration = 0) {
+  const field = createPlayfield(game, parts, diamond)
+  const {
+    scene,
+    location,
+    reveal,
+    rims,
+    gems,
+    obstacles,
+    token,
+    animateLetter,
+    nose,
+    chain,
+    dispose,
+  } = field
+  const camera = new T.PerspectiveCamera(62, 1, 0.08, 80)
+  const { size: n, hex } = game.level
+  const angle = (2 * Math.PI) / game.dirs
+  const cut = new T.Plane()
+  const debris = fragments()
+  // Preserve the head's own depth ordering during the flip. Its tail still
+  // disappears behind the board as each link reaches the opening.
+  nose.renderOrder = 2
+  nose.onBeforeRender = (renderer) => {
+    if (game.flipping) renderer.clearDepth()
+  }
+  scene.add(debris.mesh)
+  let bearing = 0,
+    t = 0,
+    shake = 0,
+    side = 1
+  function fracture(contact) {
+    const { kind, k, tile } = contact
+    const source = kind === 'gem' ? gems.get(k) : kind === 'piece' ? token.glyph : obstacles.get(k)
+    if (source) debris.burst(source, contact, forward(tile.dir * angle))
+    if (kind === 'block' || kind === 'solid') shake = 0.13
+  }
+  function edgePoint(from, to, u) {
+    if (!to) return location(from, 0.018).addScaledVector(forward(game.dir * angle), u * 0.4)
+    if (from.s === to.s) return location(from, 0.018).lerp(location(to, 0.018), u)
+    const hole = holeKey(from) !== holeKey(to)
+    if (hole && u < approach) {
+      const center = location(to, 0.018)
+      center.y *= -1
+      return location(from, 0.018).lerp(center, u / approach)
+    }
+    const a = pitch(u, hole)
+    const p = location(to, 0.018)
+    p.y *= -Math.cos(a)
+    return p.addScaledVector(forward(to.dir * angle), -Math.sin(a) * (hole ? 0.31 : 0.64))
+  }
+  // Keep the center tile at the optical center. Fit the entire rotation once
+  // per aspect ratio, so the corners never move the pivot or change the zoom.
+  const mini = new T.PerspectiveCamera(30, 1, 0.1, 200)
+  const pivot = V(0, 0, 0)
+  const radius = hex ? n + 1 / Math.sqrt(3) : (n + 0.5) * Math.SQRT2
+  const distance = radius * 6
+  const elevation = 0.68
+  const orbit = distance * Math.cos(elevation)
+  const height = distance * Math.sin(elevation)
+  // Horizontal tangent to the swept sphere and lowest point of the near rim.
+  const horizontal = radius / Math.sqrt(distance ** 2 - radius ** 2)
+  const vertical = (radius * Math.sin(elevation)) / (distance - radius * Math.cos(elevation))
+  let previewAspect = 0
+  function preview(renderer, ratio, phase) {
+    const azimuth = 0.26 + phase * Math.PI * 0.88
+    mini.position.set(orbit * Math.sin(azimuth), height, orbit * Math.cos(azimuth)).add(pivot)
+    mini.lookAt(pivot)
+    if (previewAspect !== ratio) {
+      previewAspect = mini.aspect = ratio
+      // Reserve space above and below for the level title and hint.
+      const halfView = Math.max(horizontal / (0.86 * ratio), vertical / 0.56)
+      mini.fov = T.MathUtils.radToDeg(2 * Math.atan(halfView))
+      mini.updateProjectionMatrix()
+    }
+    field.overview(1, mini.position, phase * previewDuration)
+    renderer.render(scene, mini)
+    chain.obj.visible = true
+    nose.scale.setScalar(1)
+    token?.object.scale.setScalar(1)
+  }
+  function draw(renderer, dt, ratio) {
+    t += dt
+    const body = game.body,
+      head = body[0],
+      p = game.progress
+    // The arc has already rotated the view by a half turn on landing.
+    if (head.s !== side) bearing += Math.PI
+    side = head.s
+    if (game.countdown > 1.55) bearing = game.dir * angle
+    const delta = game.dir * angle - bearing
+    bearing += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 13))
+    const roll = game.flipping ? pitch(p, game.dropping) : 0
+    const dir = forward(bearing)
+    const up = V(0, head.s * Math.cos(roll), 0).addScaledVector(dir, Math.sin(roll))
+    const view = dir
+      .clone()
+      .multiplyScalar(Math.cos(roll))
+      .addScaledVector(yAxis, -head.s * Math.sin(roll))
+    const pos = edgePoint(head, game.next, p)
+    const dist = ratio < 0.85 ? 5.3 : 4.3
+    camera.fov = 62 + 4 * (game.velocity - 1)
+    camera.aspect = ratio
+    camera.position
+      .copy(pos)
+      .addScaledVector(up, dist * 1.1)
+      .addScaledVector(view, -dist)
+    camera.up.copy(up)
+    const target = pos.clone().addScaledVector(view, 2.8)
+    if (shake > 0) {
+      target.x += Math.sin(t * 88) * shake
+      shake -= dt
+    }
+    const intro = 1 - Math.max(0, game.countdown) / 2.5
+    const fly = smooth(T.MathUtils.clamp(intro * 1.18, 0, 1))
+    const color = smooth(T.MathUtils.clamp((intro - 0.32) / 0.58, 0, 1))
+    reveal(color)
+    for (const rim of rims) rim.visible = color > 0.12
+    // Peel back the lip beyond the opening while the camera passes through
+    // the board. The pivot is always perpendicular to the entry direction.
+    const transit = game.dropping && roll > 0 && roll < Math.PI
+    if (transit) {
+      const close = smooth(T.MathUtils.clamp((roll - 0.15) / 1.24, 0, 1))
+      const open = smooth(T.MathUtils.clamp((Math.PI - roll) / 0.54, 0, 1))
+      const offset = 0.94 + 32 * (1 - close * open) ** 3
+      cut.normal.copy(dir).negate()
+      cut.constant = dir.dot(location(game.next)) + offset
+      renderer.clippingPlanes = [cut]
+    }
+    if (fly < 1) {
+      const sweep = (1 - fly) * 1.27
+      camera.position
+        .sub(pos)
+        .applyAxisAngle(up, sweep)
+        .multiplyScalar(1 + (1 - fly) * 0.76)
+        .add(pos)
+      target.lerp(V(0, 0, 0), 1 - fly)
+    }
+    // Switch objects at the same instant the camera sees the reverse face.
+    const faceSide = camera.position.y < 0 ? -1 : 1
+    for (const pad of field.pads.values())
+      pad.visible = color > 0.12 && pad.userData.tile.s === faceSide
+    camera.lookAt(target)
+    camera.updateProjectionMatrix()
+    nose.position.copy(pos)
+    align(nose, view, up)
+    const nodes = [{ p: pos, up, distance: 0 }]
+    // Each pair follows the same edge as the head, in reverse order.
+    const history = [game.next, ...body]
+    if (game.oldTail) history.push(game.oldTail)
+    for (let i = 1; i < history.length; i++) {
+      const from = history[i],
+        to = history[i - 1]
+      const finish = game.oldTail && i === history.length - 1 ? p : 0
+      const start = i === 1 ? p : 1
+      const across = to && from.s !== to.s
+      const hole = across && holeKey(from) !== holeKey(to)
+      const slices = across ? [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, approach, 0.2, finish] : [finish]
+      for (const u of slices) {
+        if (u > start || u < finish) continue
+        const pt = edgePoint(from, to, u)
+        if (pt.distanceToSquared(nodes.at(-1).p) < 0.00001) continue
+        let normal = V(0, from.s, 0)
+        if (across) {
+          const heading = forward(to.dir * angle)
+          const a = pitch(u, hole)
+          normal.multiplyScalar(Math.cos(a)).addScaledVector(heading, -Math.sin(a))
+        }
+        nodes.push({ p: pt, up: normal, distance: p + i - 1 - u, joint: u === 0 })
+      }
+    }
+    chain.update(nodes)
+    const breaking = game.contact?.k
+    if (token)
+      token.object.visible =
+        game.contact?.kind !== 'piece' &&
+        !game.gotPiece &&
+        color > 0.12 &&
+        game.letter.s === faceSide
+    if (token?.object.visible) animateLetter(t + previewDuration, camera.position)
+    let j = 0
+    for (const [k, m] of gems) {
+      m.visible =
+        k !== breaking && color > 0.12 && game.gems.has(k) && faceSide === m.userData.tile.s
+      m.rotation.y = t * 1.4 + j++ * 0.15
+      m.scale.setScalar(0.425 * color)
+    }
+    for (const [k, b] of obstacles)
+      b.visible =
+        (k !== breaking || game.hard.has(k)) &&
+        game.blocks.has(k) &&
+        b.userData.tile.s === faceSide &&
+        color > 0.12 &&
+        (!transit || b.position.distanceTo(pos) > 3.5)
+    debris.update(dt)
+    renderer.render(scene, camera)
+    if (transit) renderer.clippingPlanes = []
+  }
+  return {
+    draw,
+    preview,
+    dispose,
+    fracture,
+
+    hit() {
+      shake = 0.23
+    },
+  }
+}
