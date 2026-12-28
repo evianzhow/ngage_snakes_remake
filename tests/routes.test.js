@@ -37,6 +37,7 @@ test('blocks cost a shield, disappear, and do not stop movement', () => {
 })
 test('a tail collision costs one shield and returns the head to spawn', () => {
   const g = new Run(0)
+  g.update(g.countdown)
   g.length = 7
   for (let i = 0; i < 5; i++) g.step()
   for (let i = 0; i < 3; i++) {
@@ -51,6 +52,29 @@ test('solid edges reset twice, third contact ends the round', () => {
   for (let i = 0; i < 3; i++) for (let j = 0; j < 17; j++) g.step()
   assert.equal(g.ended, 'lost')
   assert.equal(g.shields, 0)
+})
+test('launch and respawn countdowns discard turns until the clock reaches zero', () => {
+  for (const index of [0, 2]) {
+    const g = new Run(index)
+    for (const phase of ['launch', 'respawn']) {
+      if (phase === 'respawn') {
+        g.hard.add(key(g.next))
+        g.step()
+        assert.equal(g.shields, 2)
+      }
+      assert.ok(g.countdown > 0)
+      const next = g.next
+      g.steer(-1)
+      g.update(g.countdown - 0.01)
+      g.steer(g.level.hex ? 2 : 1)
+      g.update(g.countdown)
+      assert.equal(g.dir, 0)
+      assert.equal(g.next, next)
+      assert.deepEqual(g.queue, [])
+      g.steer(1)
+      assert.equal(g.dir, 1)
+    }
+  }
 })
 test('countdown protects the timer and a timeout ends the round', () => {
   const g = new Run(0)
@@ -101,6 +125,7 @@ test('each optional letter can be collected on a safe route', () => {
   let mask = 0
   for (const [i, level] of levels.entries()) {
     const game = new Run(i, () => {}, mask)
+    game.update(game.countdown)
     const path = routeToLetter(game)
     assert.ok(path, level.name)
     for (const turn of path) {
@@ -120,6 +145,7 @@ test('each optional letter can be collected on a safe route', () => {
 })
 test('a forward flip reverses the board heading and keeps steering relative to the head', () => {
   const g = new Run(1)
+  g.update(g.countdown)
   for (let i = 0; i < 8; i++) g.step()
   g.steer(-1)
   g.step()

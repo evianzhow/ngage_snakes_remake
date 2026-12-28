@@ -48,7 +48,18 @@ async function start(id) {
   await tick(1)
   assert.ok(await p.locator('#course-preview').isVisible())
   await tap('left') // Skip the preview without steering.
-  await tick(20, 125)
+  await tick(19, 125)
+  assert.equal(await read('#callout strong'), '1')
+  assert.equal(await p.locator('.touch button:enabled').count(), 0)
+  await tap('right')
+  if (id === 'level5') await tap('sharpL')
+  await tap('fast')
+  await checkLock('')
+  await tap('slow')
+  await checkLock('')
+  await tick(1, 125)
+  assert.equal(await read('#callout'), '')
+  assert.equal(await p.locator('.touch button:disabled').count(), 0)
   await checkLock('')
 }
 async function clear(route, goal) {

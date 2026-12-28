@@ -59,7 +59,7 @@ export class Run {
     this.next = moved(this.body[0], 0, this.level, this.holes)
   }
   steer(turn) {
-    if (this.ended || this.queue.length >= 2) return
+    if (this.countdown > 0 || this.ended || this.queue.length >= 2) return
     if (this.dirs === 4) turn = Math.sign(turn)
     if ((!this.next || this.progress < 0.29) && !this.turning && !this.flipping) {
       this.turn(turn)

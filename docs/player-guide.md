@@ -4,6 +4,8 @@
 
 ## Playing
 
+Wait for the countdown to finish before steering, boosting, or braking. Early inputs are discarded, including when the snake returns to the start after a collision. You can still pause during the countdown.
+
 Fill the charge bar before time expires. A gold diamond gives one charge and 100 points times your multiplier. Every five consecutive diamonds raise the multiplier by one, up to 5×. Every third consecutive diamond lengthens the snake. Empty tiles end the streak. Black holes have no diamonds and preserve your streak as you cross. On completion, each remaining second rounded up adds 10 points and each surviving shield adds 250.
 
 A floating pink letter is worth five charge and 500 points once per run. That shortcut lets you finish with up to five diamonds still on the board. The first five courses each hold one slot of N G A G E. Both Gs count separately. Later courses offer a missing slot while the set is incomplete. Completing the word doubles the diamond multiplier, up to 10×. Your collection saves immediately, even if you later run out of time. Collections, completed course records and controls persist in the current browser when local storage is available.

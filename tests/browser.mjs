@@ -55,9 +55,14 @@ try {
   await snap('wire')
   assert.ok(await p.locator('#course-preview').isHidden())
   assert.equal(await read('#callout strong'), '3')
+  await press('ArrowLeft')
   await tick(10)
   await snap('mid')
+  assert.equal(await read('#callout strong'), '1')
+  await press('d')
+  await p.keyboard.down('w')
   await tick(8)
+  assert.equal(await read('#callout'), '')
   await press('Escape')
   await tick(6)
   assert.equal(await read('#timer'), '01:15')
@@ -67,6 +72,7 @@ try {
   async function clear(index, route, countdown = true) {
     if (countdown) {
       await press('Enter')
+      await p.keyboard.down('w')
       await tick(20)
     }
     const g = new Run(index)
@@ -108,6 +114,7 @@ try {
       }
     }
     await flush()
+    await p.keyboard.up('w')
     console.log(g.level.name, await read('#progress'), await read('#score'))
     assert.equal(await read('#progress'), g.total + ' / ' + g.total)
     assert.equal(await read('h2'), 'Level clear')

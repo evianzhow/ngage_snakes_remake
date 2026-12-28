@@ -266,6 +266,7 @@ document.addEventListener('pointerdown', (e) => {
     previewLeft = 0
     return
   }
+  if (game.countdown > 0) return
   if (!b) act(e.clientX < innerWidth / 2 ? 'left' : 'right')
   else if (b.closest('.touch')) act(b.dataset.do)
 })
@@ -288,7 +289,7 @@ window.addEventListener('keydown', (e) => {
   }
   const mapped = c === 'Escape' ? 'pause' : actionFor(c)
   if (mode === 'play') {
-    if (previewLeft > 0 && mapped !== 'pause') {
+    if ((previewLeft > 0 || game.countdown > 0) && mapped !== 'pause') {
       if (c === 'Enter' && !e.repeat) previewLeft = 0
       if (mapped || c === 'Enter') e.preventDefault()
       return
@@ -339,6 +340,9 @@ function write(selector, value) {
 }
 function refresh() {
   const g = game
+  for (const button of document.querySelectorAll('.touch button')) {
+    if (button.disabled !== (g.countdown > 0)) button.disabled = g.countdown > 0
+  }
   document.body.classList.toggle('survey', previewLeft > 0)
   document.body.classList.toggle('intro', !previewLeft && g.countdown > 1.73)
   if (previewLeft > 0) {
