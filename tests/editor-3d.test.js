@@ -94,7 +94,7 @@ test('both faces share one flat border per hole with no side walls', () => {
       snakeModels(),
       gem(),
     )
-    const batches = field.scene.children.filter((obj) => obj.isInstancedMesh)
+    const batches = field.world.children.filter((obj) => obj.isInstancedMesh)
     const top = batches.find((batch) => batch.material.side === T.FrontSide)
     const underside = batches.find((batch) => batch.material.side === T.BackSide)
     assert.equal(top.geometry, underside.geometry)

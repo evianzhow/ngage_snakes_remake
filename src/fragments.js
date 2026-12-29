@@ -9,7 +9,10 @@ export function fragments() {
   const colors = new T.BufferAttribute(new Float32Array(capacity * 9), 3)
   geometry.setAttribute('position', points.setUsage(T.DynamicDrawUsage))
   geometry.setAttribute('color', colors.setUsage(T.DynamicDrawUsage))
-  const mesh = new T.Mesh(geometry, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }))
+  const mesh = new T.Mesh(
+    geometry,
+    new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
+  )
   mesh.frustumCulled = false
   mesh.visible = false
   const live = []
@@ -19,6 +22,7 @@ export function fragments() {
     const wall = kind === 'block' || kind === 'solid'
     const side = tile.s
     object.updateWorldMatrix(true, true)
+    const shift = new T.Vector3(tile.dx || 0, 0, tile.dz || 0)
     const origin = new T.Vector3().setFromMatrixPosition(object.matrixWorld)
     object.traverse((part) => {
       if (!part.isMesh) return
@@ -29,7 +33,9 @@ export function fragments() {
         // Leave the thin bevel strips out of the shatter burst.
         if (kind === 'piece' && Math.abs(attributes.normal.getZ(id(0))) < 0.99) continue
         const corners = [0, 1, 2].map((j) =>
-          new T.Vector3().fromBufferAttribute(attributes.position, id(j)).applyMatrix4(part.matrixWorld),
+          new T.Vector3()
+            .fromBufferAttribute(attributes.position, id(j))
+            .applyMatrix4(part.matrixWorld),
         )
         const center = new T.Vector3()
           .add(corners[0])
@@ -50,7 +56,7 @@ export function fragments() {
         const size = wall ? 0.42 : 1
         for (const p of corners) p.sub(center).multiplyScalar(size)
         live.push({
-          center,
+          center: center.add(shift),
           corners,
           color,
           side,

@@ -1,6 +1,7 @@
 import './editor.css'
 import { maps } from '../maps/campaign.js'
-import { blank, validate } from '../maps/format.js'
+import { rulesView, editRule } from './rules.js'
+import { course, validate } from '../maps/format.js'
 import { library, parse, serialize } from '../maps/library.js'
 import { Draft } from './draft.js'
 import { initialView, sideOf } from './camera.js'
@@ -40,9 +41,7 @@ export function createEditor(root, play, exit, graphics) {
   function updateSize() {
     const input = el('#map-size'),
       n = input.valueAsNumber
-    el('#area').textContent = input.validity.valid
-      ? (grid === 'hex' ? 1 + 3 * n * (n + 1) : n * n) + ' tiles per face'
-      : ''
+    el('#area').textContent = input.validity.valid ? n * n + ' tiles per face' : ''
   }
   function list() {
     let invalid = 0
@@ -72,7 +71,21 @@ export function createEditor(root, play, exit, graphics) {
   function refresh() {
     const map = draft.map
     const face = sideOf(view) === 1 ? 0 : 1
-    const count = map.faces[face].join('').match(/[+*]/g)?.length || 0
+    const count = map.sites
+      ? map.sites.filter((p) => p[2] === face).length
+      : map.faces[face].join('').match(/[+*]/g)?.length || 0
+    if (map.version === 2) {
+      const panel = el('#course-rules')
+      const html = rulesView(draft)
+      if (panel.dataset.version !== html) {
+        panel.innerHTML = html
+        panel.dataset.version = html
+      }
+      for (const id of ['name', 'time']) {
+        const input = el('#map-' + id)
+        if (document.activeElement !== input) input.value = map[id]
+      }
+    }
     el('.counts').textContent = (face ? 'Under' : 'Top') + ' · ' + count + ' food'
     el('.viewport').dataset.face = face ? 'bottom' : 'top'
     el('.viewport').dataset.mode = view.mode
@@ -96,7 +109,7 @@ export function createEditor(root, play, exit, graphics) {
     refresh()
     status(
       draft.map.faces.length > 1
-        ? 'Drag vertically to flip. Tap a tile to place food.'
+        ? 'Drag to flip. Scroll down for course rules and paths.'
         : 'Drag to rotate. Tap a tile to place food.',
     )
   }
@@ -123,7 +136,7 @@ export function createEditor(root, play, exit, graphics) {
     if (e.target.id !== 'new-map') return
     e.preventDefault()
     try {
-      const map = blank(grid, el('#map-size').valueAsNumber)
+      const map = course(grid, el('#map-size').valueAsNumber, el('#new-topology').value)
       map.name = el('#new-name').value.trim() || 'Untitled'
       open(map)
     } catch (error) {
@@ -139,13 +152,34 @@ export function createEditor(root, play, exit, graphics) {
     else return
     refresh()
   })
+  function ruleChange(element) {
+    try {
+      editRule(draft, element, sideOf(view) === 1 ? 0 : 1)
+      if (element.dataset.ruleAction === 'add' || element.dataset.rule === 'pathIndex')
+        brush = 'path'
+      status(guidance[brush])
+    } catch (error) {
+      status(error.message, true)
+    }
+    el('#course-rules').dataset.version = ''
+    board.invalidate()
+    refresh()
+  }
   root.addEventListener('change', async (e) => {
+    if (e.target.id === 'tint') {
+      draft.tint = e.target.value
+      brush = 'tint'
+      status(guidance[brush])
+      refresh()
+      return
+    }
+    if (e.target.dataset.rule) return ruleChange(e.target)
     if (e.target.id !== 'map-file') return
     const file = e.target.files[0]
     if (!file) return
     e.target.value = ''
     try {
-      if (file.size > 65536) throw Error('Choose a map file under 64 KB.')
+      if (file.size > 1048576) throw Error('Choose a map file under 1 MB.')
       const map = parse(await file.text())
       if (e.target.isConnected) open(map)
     } catch (error) {
@@ -157,7 +191,12 @@ export function createEditor(root, play, exit, graphics) {
     if (!button) return
     const { cmd, brush: code } = button.dataset
     try {
+      if (button.dataset.ruleAction) return ruleChange(button)
       if (code) {
+        if (code === 'path') {
+          el('.course-rules').open = true
+          el('.course-rules').scrollIntoView({ block: 'nearest' })
+        }
         brush = code
         status(guidance[brush])
         return refresh()
@@ -235,7 +274,7 @@ export function createEditor(root, play, exit, graphics) {
   })
   function keydown(e) {
     if (e.key === 'Escape') return back()
-    if (!draft || e.target.matches('input')) return
+    if (!draft || e.target.matches('input,select')) return
     if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase())) {
       e.preventDefault()
       draft.history(e.shiftKey || e.key === 'y' ? 'redo' : 'undo')

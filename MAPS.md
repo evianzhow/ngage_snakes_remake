@@ -1,10 +1,41 @@
 # Snakes 3D Remake map format
 
-A map is a versioned JSON document. The editor, library, game and atlas use the same tile data. The eight built-in documents are in [campaign.json](src/maps/campaign.json). A custom file contains one document.
+A map is a versioned JSON document. The editor, library, game and atlas use the same tile data. The twelve built-in documents are in [campaign.json](src/maps/campaign.json). A custom file contains one document.
 
-## A playable hex example
+## Version 2
 
-Save this JSON as a file and open it with **Map Creator → Import**. Going straight through the center drops the snake onto the gold diamond on the underside.
+Use **Map creator → Campaign → Copy** to edit a built-in stage. Every version 2 document stores two square arrays of row strings. Both grids use a side length from 7 to 32. Odd hex columns sit half a row lower. Coordinates below are zero-based from the upper left of the stored face. The underside shares the same positions.
+
+- `topology` accepts `infinite` or `bordered`. A looping hex grid requires even width to line up its staggered seam. Infinite positions wrap both axes independently. Bordered exits reverse the board heading at the same tile on the other face. A shared hole flips onto the other face in both modes.
+- `faces` uses `.` for floor, `S` for the single top start, `#` for solid walls, `x` for breakable walls, `O` for a paired hole, `>` and `<` for fast and slow terrain, `A` for the star, `B` for Boost Up and `L` for letters. Keep two passable floor or speed tiles below the start. Optional `colors` is one row-major RGB hex triplet per top cell, with one hex digit per channel.
+- `sites` holds ordered triples [column, row, face]. Face 0 is top and 1 is underside. Sites can share open cells with other features or paths. A wall or hole blocks a site.
+- `paths` holds up to 64 routes. Each has a unique alphanumeric ID starting with a letter, a face, ordered adjacent [column, row] pairs and a `requires` gate. A number means green pickups, where 0 lights at launch. A string names a prerequisite path. Unlock dependencies must be acyclic. Separate paths may share cells.
+- `rules.serial` cycles the first N sites in order. After one pass, the remaining sites appear simultaneously. With zero, all are available immediately. These simultaneous sites return individually after `respawn` seconds. `cycle` reopens paths when all have been completed. `target` counts Evolve units and `finish` sets extra units awarded on a completed path. `word` is NGAGE or SNAKES. Letter positions follow reverse row order for SNAKES.
+- Set `speed` from 1 to 9 cells/s and `time` from 15 to 600 seconds. An optional `hint` appears on the intro. Empty paths can be saved as drafts. Play requires at least two cells per path and some source of progress. A playtest is still needed to verify reachability.
+
+This example opens path A after the first green. Continue straight for a clear.
+
+```json
+{
+  "version": 2, "name": "First lane", "grid": "square", "size": 7,
+  "topology": "infinite", "time": 60, "speed": 3,
+  "faces": [
+    [".......", ".......", ".......", ".......", "...S...", ".......", "......."],
+    [".......", ".......", ".......", ".......", ".......", ".......", "......."]
+  ],
+  "sites": [[3,3,0]],
+  "paths": [{"id":"A","face":0,"requires":1,"cells":[[3,2],[3,1],[3,0]]}],
+  "rules": {"serial":0,"respawn":10,"cycle":false,"target":6,"finish":3,"word":"NGAGE"}
+}
+```
+
+## Legacy version 1
+
+Existing maps retain static food, shield damage and their original axial layout. The remaining geometry and tile tables describe that format.
+
+### A playable hex example
+
+Save this JSON as a file and open it with **Map Creator → Import**. Going straight through the center drops the snake onto the green diamond on the underside.
 
 ```json
 {
@@ -21,7 +52,7 @@ Save this JSON as a file and open it with **Map Creator → Import**. Going stra
 }
 ```
 
-## Coordinates
+### Coordinates
 
 Each string represents an axial row with increasing q. Rows run in order of increasing r. Both faces share the same tile coordinates on the plane y = 0. A tile’s side determines its color and the direction in which its objects rise. The floor has zero thickness. The first face is the top and the optional second face is the underside. When a second face exists, crossing a rim flips surfaces. The runtime uses s = 1 for the top and s = −1 for the underside.
 
@@ -46,11 +77,11 @@ For a square, r starts at −(d−1)/2. Half-integer coordinates keep the pivot 
 | `+` | Food on a speed pad |
 | `L` | Optional bonus letter, at most one across the map |
 
-The name has up to 24 characters. Time is a whole number of seconds from 15 to 600. Speed is a number from 1 to 5 cells per second before modifiers. New maps default to 90 seconds at 2.4 cells per second. At least one food tile is required to play. Campaign hints and letter progression are campaign-specific. Portable files omit the hint and always use an N for a bonus. The importer accepts files up to 64 KiB.
+The name has up to 24 characters. Time is a whole number of seconds from 15 to 600. Speed is a number from 1 to 5 cells per second before modifiers. Legacy maps default to 90 seconds at 2.4 cells per second. At least one food tile is required to play. Campaign hints and letter progression are campaign-specific. Portable files omit the hint and always use an N for a bonus. The importer accepts files up to 1 MiB.
 
 ## Editing in 3D
 
-Camera angles and zoom belong to the editing session. They do not change tile coordinates or the version 1 file format. Flipping the camera changes the active face. A ray through the pointer selects a visible object first, then intersects the shared board plane. This lets the editor pick a hole even though the hole has no floor. Both sides use one opening with a shared double-sided rim.
+Camera angles and zoom belong to the editing session. They do not change tile coordinates or the saved document. Flipping the camera changes the active face. A ray through the pointer selects a visible object first, then intersects the shared board plane. This lets the editor pick a hole even though the hole has no floor. Both sides use one opening with a shared double-sided rim.
 
 ## Code boundaries
 
@@ -66,7 +97,9 @@ Camera angles and zoom belong to the editing session. They do not change tile co
 | [camera.js](src/editor/camera.js) and [gestures.js](src/editor/gestures.js) | Perspective, orbit, pan, zoom, picking and mouse or touch gestures |
 | [palette.js](src/editor/palette.js) | Render tool icons from the game meshes once per grid type |
 | [views.js](src/editor/views.js) and [controller.js](src/editor/controller.js) | Editor screens, commands, library and playtest handoff |
+| [evolution.js](src/evolution.js) | Per-run activation, progress, multipliers, fuel and damage |
+| [periodic.js](src/periodic.js) | Repeated terrain and instanced scenery around the camera |
 | [game.js](src/game.js) and [arena.js](src/arena.js) | Simulation and Three.js rendering for any decoded map |
 | [routes.js](scripts/routes.js) | Reference solutions used by regression tests and the atlas |
 
-An edit changes a private copy. Each new run decodes a fresh set of objects, so collecting food or breaking a block cannot modify the source map. The simulation never needs a route to play a new map. When changing the built-in courses, update the reference solutions and run `npm test` and `npm run build`.
+An edit changes a private copy. Each new run decodes a fresh set of objects, so collecting food or breaking a block cannot modify the source map. The simulation never needs a route to play a new map. When changing the built-in courses, run `npm test` and `npm run build`.

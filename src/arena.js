@@ -1,3 +1,4 @@
+import { periodic } from './periodic.js'
 import * as T from 'three'
 import { holeKey } from './maps/grid.js'
 import { align, createPlayfield } from './playfield.js'
@@ -11,19 +12,9 @@ const approach = 0.32
 const pitch = (u, hole) => Math.PI * smooth(hole ? Math.max(0, (u - approach) / (1 - approach)) : u)
 export function createArena(game, parts, diamond, previewDuration = 0) {
   const field = createPlayfield(game, parts, diamond)
-  const {
-    scene,
-    location,
-    reveal,
-    rims,
-    gems,
-    obstacles,
-    token,
-    animateLetter,
-    nose,
-    chain,
-    dispose,
-  } = field
+  const { scene, location, reveal, rims, gems, obstacles, animateLetter, nose, chain, dispose } =
+    field
+  let repeat
   const camera = new T.PerspectiveCamera(62, 1, 0.08, 80)
   const { size: n, hex } = game.level
   const angle = (2 * Math.PI) / game.dirs
@@ -42,7 +33,8 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
     side = 1
   function fracture(contact) {
     const { kind, k, tile } = contact
-    const source = kind === 'gem' ? gems.get(k) : kind === 'piece' ? token.glyph : obstacles.get(k)
+    const source =
+      kind === 'gem' ? gems.get(k) : kind === 'piece' ? field.token.glyph : obstacles.get(k)
     if (source) debris.burst(source, contact, forward(tile.dir * angle))
     if (kind === 'block' || kind === 'solid') shake = 0.13
   }
@@ -64,7 +56,7 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
   // per aspect ratio, so the corners never move the pivot or change the zoom.
   const mini = new T.PerspectiveCamera(30, 1, 0.1, 200)
   const pivot = V(0, 0, 0)
-  const radius = hex ? n + 1 / Math.sqrt(3) : (n + 0.5) * Math.SQRT2
+  const radius = hex && !game.level.width ? n + 1 / Math.sqrt(3) : (n + 0.5) * Math.SQRT2
   const distance = radius * 6
   const elevation = 0.68
   const orbit = distance * Math.cos(elevation)
@@ -85,12 +77,20 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
       mini.updateProjectionMatrix()
     }
     field.overview(1, mini.position, phase * previewDuration)
+    field.reveal(0)
+    nose.visible = false
+    for (const item of field.world.children) item.visible = !!item.isInstancedMesh
+    mini.position.multiplyScalar(0.25)
+    mini.lookAt(pivot)
     renderer.render(scene, mini)
+    nose.visible = true
     chain.obj.visible = true
     nose.scale.setScalar(1)
-    token?.object.scale.setScalar(1)
+    field.token?.object.scale.setScalar(1)
   }
   function draw(renderer, dt, ratio) {
+    field.updateLetter()
+    const token = field.token
     t += dt
     const body = game.body,
       head = body[0],
@@ -109,15 +109,15 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
       .multiplyScalar(Math.cos(roll))
       .addScaledVector(yAxis, -head.s * Math.sin(roll))
     const pos = edgePoint(head, game.next, p)
-    const dist = ratio < 0.85 ? 5.3 : 4.3
+    const dist = ratio < 0.85 ? 3.55 : 3.1
     camera.fov = 62 + 4 * (game.velocity - 1)
     camera.aspect = ratio
     camera.position
       .copy(pos)
-      .addScaledVector(up, dist * 1.1)
+      .addScaledVector(up, dist * 0.78)
       .addScaledVector(view, -dist)
     camera.up.copy(up)
-    const target = pos.clone().addScaledVector(view, 2.8)
+    const target = pos.clone().addScaledVector(view, 0.62)
     if (shake > 0) {
       target.x += Math.sin(t * 88) * shake
       shake -= dt
@@ -125,7 +125,7 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
     const intro = 1 - Math.max(0, game.countdown) / 2.5
     const fly = smooth(T.MathUtils.clamp(intro * 1.18, 0, 1))
     const color = smooth(T.MathUtils.clamp((intro - 0.32) / 0.58, 0, 1))
-    reveal(color)
+    reveal(game.ended ? 0 : color)
     for (const rim of rims) rim.visible = color > 0.12
     // Peel back the lip beyond the opening while the camera passes through
     // the board. The pivot is always perpendicular to the entry direction.
@@ -152,6 +152,11 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
     for (const pad of field.pads.values())
       pad.visible = color > 0.12 && pad.userData.tile.s === faceSide
     camera.lookAt(target)
+    field.extras(color > 0.12 ? faceSide : 0, t, camera)
+    if (game.level.topology === 'infinite') {
+      repeat ??= periodic(scene, field.world, game.level)
+      camera.far = 26
+    }
     camera.updateProjectionMatrix()
     nose.position.copy(pos)
     align(nose, view, up)
@@ -177,7 +182,13 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
           const a = pitch(u, hole)
           normal.multiplyScalar(Math.cos(a)).addScaledVector(heading, -Math.sin(a))
         }
-        nodes.push({ p: pt, up: normal, distance: p + i - 1 - u, joint: u === 0 })
+        nodes.push({
+          p: pt,
+          up: normal,
+          distance: p + i - 1 - u,
+          joint: u === 0,
+          swell: from.swell && u === 0,
+        })
       }
     }
     chain.update(nodes)
@@ -188,7 +199,7 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
         !game.gotPiece &&
         color > 0.12 &&
         game.letter.s === faceSide
-    if (token?.object.visible) animateLetter(t + previewDuration, camera.position)
+    if (token?.object.visible) animateLetter(t, camera.position)
     let j = 0
     for (const [k, m] of gems) {
       m.visible =
@@ -202,8 +213,14 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
         game.blocks.has(k) &&
         b.userData.tile.s === faceSide &&
         color > 0.12 &&
-        (!transit || b.position.distanceTo(pos) > 3.5)
-    debris.update(dt)
+        (!transit || b.position.distanceTo(pos.clone().sub(V(head.dx || 0, 0, head.dz || 0))) > 3.5)
+    if (game.ended) {
+      for (const item of field.world.children) item.visible = !!item.isInstancedMesh
+      nose.visible = chain.obj.visible = false
+      debris.mesh.visible = false
+    }
+    if (repeat) repeat(camera)
+    if (!game.ended) debris.update(dt)
     renderer.render(scene, camera)
     if (transit) renderer.clippingPlanes = []
   }

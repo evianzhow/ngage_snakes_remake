@@ -2,7 +2,8 @@ import { escapeHTML } from './html.js'
 import { keysFor } from './controls.js'
 import wordmark from './wordmark.svg?inline'
 const icons = {
-  credits: '<path fill="currentColor" stroke="none" d="M4 4h6v2h4V4h6v2h2v8h-2v2h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-2H2V6h2Z"/>',
+  credits:
+    '<path fill="currentColor" stroke="none" d="M4 4h6v2h4V4h6v2h2v8h-2v2h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-2H2V6h2Z"/>',
   gear: '<circle cx="12" cy="12" r="3.3"/><path d="m10 2-.6 2.6-2.1 1.2-2.6-.7-2 3.6 1.9 1.9v2.8l-1.9 1.9 2 3.6 2.6-.7 2.1 1.2L10 22h4l.6-2.6 2.1-1.2 2.6.7 2-3.6-1.9-1.9v-2.8l1.9-1.9-2-3.6-2.6.7-2.1-1.2L14 2z"/>',
   sound: '<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/>',
   mute: '<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/>',
@@ -34,12 +35,13 @@ export const tool = (id, label, symbol) =>
   `<button aria-label="${label}" title="${label}" data-do="${id}">${icon(symbol)}</button>`
 export const scoreText = (n) => String(n).padStart(6, '0')
 export const home = (best) => `<section class="menu">
-    <h1><img src="${wordmark}" alt="Snakes 3D"> <small>Remake</small></h1>
+    <h1 aria-label="Snakes 3D Remake"><img src="${wordmark}" alt="Snakes 3D"> </h1>
     <div class="actions">
       ${action('start', 'Start game', 'play', true)}
       ${action('levels', 'Level select', 'levels')}
       ${action('creator', 'Map creator', 'creator')}
-      ${action('help', 'How to play', 'help')}
+      ${action('help', 'Instructions', 'help')}
+      ${action('settings', 'Options', 'gear')}
       ${action('credits', 'Credits', 'credits')}
     </div>
   </section>
@@ -63,11 +65,25 @@ export function selectScreen(records, collected) {
   return `<div class="sheet"><div class="eyebrow"><i class="bars"></i>Single player</div><h2>Level select</h2>${slots(collected)}
     <div class="courses">${levels
       .map(
-        (l, i) => `<button class="course" data-do="level${i}">
-    <strong>${num(i + 1)}</strong><span>${escapeHTML(l.name)}<small>${l.hex ? 'Hex' : 'Square'} · ${l.dual ? 'Two surfaces' : 'One surface'}</small></span>
-    ${records[i] ? '<em>' + icon('trophy') + scoreText(records[i]) + '</em>' : icon('right')}</button>`,
+        (
+          l,
+          i,
+        ) => `<button class="course" ${i && !records[i - 1] ? 'disabled' : ''} data-do="level${i}">
+    <strong>${num(i + 1)}</strong><span>${escapeHTML(l.name)}<small>${l.hex ? 'Hex' : 'Square'} · ${i && !records[i - 1] ? 'Locked' : l.time + ' s'}</small></span>
+    ${records[i] ? '<em>' + icon('trophy') + scoreText(records[i]) + '</em>' : icon(i && !records[i - 1] ? 'lock' : 'right')}</button>`,
       )
-      .join('')}</div>${back}</div>`
+      .join(
+        '',
+      )}</div><div class="score-nav">${back}<button class="return" data-do="scores">${icon('trophy')} High scores</button></div></div>`
+}
+export function scoresScreen(records) {
+  const ranked = levels
+    .map((l, i) => ({ name: l.name, score: records[i] }))
+    .filter((l) => l.score)
+    .sort((a, b) => b.score - a.score)
+  return `<section class="sheet rankings"><h2>High scores</h2>
+   ${ranked.length ? '<ol>' + ranked.map((l) => '<li>' + escapeHTML(l.name) + '<b class="hollow">' + scoreText(l.score) + '</b></li>').join('') + '</ol>' : '<p>Complete a level to record your first score.</p>'}
+   <button class="return" data-do="levels">${icon('back')} Level select</button></section>`
 }
 const back = `<button class="return" data-do="back">${icon('back')} Back</button>`
 export const creditsScreen = () => `
@@ -91,15 +107,17 @@ export const creditsScreen = () => `
     ${back}
   </section>`
 export const helpScreen =
-  () => `<div class="sheet guide"><div class="eyebrow"><i class="bars"></i>Flight manual</div><h2>How to play</h2>
-<p>Fill the bar before time runs out. Gold diamonds give one charge. Every five in a row raises your multiplier. Empty cells break your streak.</p><p>Find a floating pink letter for 500 points and five charge. Collect N G A G E across levels to double your multiplier. Both G slots count separately.</p>
+  () => `<div class="sheet guide"><div class="eyebrow"><i class="bars"></i>Single player</div><h2>How to play</h2>
+<p>Empty the blue Evolve Bar before time runs out. Follow green Energy-Ups to grow and recharge. The amber pointer aims at the nearest lit path end, or a green when no path is lit. Some appear one at a time. Watch for the next one after a pickup.</p>
+<p>Enter a blue Power Path at either bright end. Follow it to the other end to raise your multiplier and reveal new paths. Leave early and the multiplier resets. Your score and your progress are separate.</p>
 <div class="control"><span>Turn left / right</span><div>${keysFor('left')} / ${keysFor('right')}</div></div>
 <div class="control"><span>Boost / brake</span><div>${keysFor('fast')} / ${keysFor('slow')}</div></div>
 <div class="control"><span>Sharp hex turns</span><div>${keysFor('sharpL')} / ${keysFor('sharpR')}</div></div>
 <div class="control"><span>Pause / resume</span><div>${keysFor('pause')} <kbd>Esc</kbd></div></div>
 <p class="touchhelp">Tap the left or right half to steer. On hex grids, tap a side for 60° or its double arrow for 120°. Tap Boost or Brake to lock the speed. Tap it again to cruise, or tap the other button to switch.</p>
 <p>Steer relative to your head. Turn 90° on squares or 60° on hexes. Queue a turn just before the corner.</p>
-<p>Black hatches and violet edges take you to the other face. Blue pads accelerate you. Each hit costs a shield. Low walls break. Tall walls, red edges and your tail send you back to the start.</p>${back}</div>`
+<p>Green tiles accelerate you and red tiles slow you down. Red pickups refill boost. A silver star fills energy. Gather NGAGE across stages for an extra life. Spell SNAKES on Snaking for a bonus round.</p>
+<p>Peaked walls break. Flat walls deflect you and cost more energy. Avoid your tail. Looping maps repeat on the same face. Black holes and bordered edges take you underneath.</p>${back}</div>`
 
 function speedButton(id, label) {
   return `<button class="speed" data-do="${id}" aria-pressed="false" aria-label="${label}">
@@ -112,16 +130,22 @@ export function hud(game) {
   const l = game.level
   const label = game.custom
     ? 'Custom map'
-    : 'Level ' + num(game.index + 1) + ' / ' + num(levels.length)
-  return `<div id="course-preview" aria-label="Rotating course preview">
- <div class="preview-title"><span>${label}</span><strong>${escapeHTML(l.name)}</strong></div>
- <div id="preview-hint"></div>
- </div><div id="hud">
- <div class="level"><div>${label}</div><strong>${escapeHTML(l.name)}</strong><div id="face"></div></div>
- <div class="score"><div><b id="score"></b><em id="multi"></em></div><div class="meter"><div id="fill"></div></div>${game.custom ? '' : slots(game.collected)}</div>
- <div class="vitals"><div>${icon('timer')}<b id="timer"></b></div><div>${icon('gem')}<b id="progress"></b></div><div id="shields" aria-label="Shields"></div></div>
- <div id="callout"></div>
- <div class="touch">
+    : game.bonusRound
+      ? 'Bonus round'
+      : 'Level ' + (game.index + 1)
+  return `<div id="course-preview" aria-label="Level intro">
+  <div class="preview-title"><span>${label}</span><strong>“${escapeHTML(l.name)}”</strong></div>
+  <div id="preview-goal">${game.evolution ? 'Empty the bar' : 'Collect the diamonds'}<i></i>to progress</div>
+  <div class="start-clock"><b class="hollow">${String(l.time).padStart(3, '0')}</b>seconds</div>
+  <div class="stock" aria-label="${game.lives} lives">${game.lives > 3 ? '⬡ × ' + game.lives : '<i></i>'.repeat(game.lives)}</div>
+  <div id="preview-hint"></div>
+  </div><div id="hud">
+  <div class="readings"><span id="points" class="hollow"></span><b id="score" class="hollow"></b><em id="multi" class="hollow"></em>
+  <div id="evolve" role="progressbar" aria-label="Evolve remaining"><div id="fill"></div></div></div>
+  <i id="bearing" aria-label="Direction to a pickup or path"></i><span hidden id="face"></span><div id="popups"></div><div id="statuses"></div><div id="callout"></div>
+  <div class="clock"><i></i><b id="timer"></b></div>
+  <div class="reservoirs"><div id="energy"></div><div id="fuel"></div></div>
+  <div class="touch">
    ${l.hex ? sharpButton('sharpL', 'left') : ''}
    ${speedButton('slow', 'Brake')}${speedButton('fast', 'Boost')}
    ${l.hex ? sharpButton('sharpR', 'right') : ''}
@@ -132,19 +156,31 @@ export function overlay(mode, g) {
   const won = mode === 'won',
     paused = mode === 'pause',
     last = g.index === levels.length - 1
-  if (g.custom)
-    return `<div class="dialog">
-    <div class="eyebrow">Custom map · ${escapeHTML(g.level.name)}</div>
-    <h2>${paused ? 'Paused' : won ? 'Map clear' : mode === 'timeout' ? 'Time up' : 'Shields down'}</h2>
-    <p>${g.progressUnits} / ${g.total} charge <b>${scoreText(g.score)}</b></p>
+  const over = !g.lives && !g.custom
+  const next = last ? 'levels' : 'next'
+  const title = paused
+    ? 'Paused'
+    : won
+      ? g.custom
+        ? 'Map clear'
+        : g.bonusRound
+          ? 'Extra life'
+          : 'Level Complete'
+      : over
+        ? 'Game over'
+        : mode === 'timeout'
+          ? 'Time up'
+          : g.evolution
+            ? 'Zero energy'
+            : 'Shields down'
+  const forward = won || (g.bonusRound && !paused)
+  return `<div class="dialog"><div class="eyebrow">${g.custom ? 'Custom map' : g.bonusRound ? 'Bonus round' : 'Level ' + (g.index + 1)} · ${escapeHTML(g.level.name)}</div>
+    <h2>${title}</h2>
+    <p>${won ? 'Time bonus +' + g.bonus : g.progressUnits + ' / ' + g.total + ' progress'}<b class="hollow">${scoreText(g.score)}</b></p>
+    ${g.custom ? '' : (g.map.rules.word === 'SNAKES' ? '<p>' + ('SNAKES'.slice(0, g.bonusLetters) + '·'.repeat(6 - g.bonusLetters)) + '</p>' : slots(g.collected)) + '<p>Lives × ' + g.lives + '</p>'}
     <div class="actions">
     ${paused ? action('resume', 'Resume', 'play', true) : ''}
-    ${action('retry', 'Restart', 'retry', !paused)}
-    ${action('creator', 'Map creator', 'creator')}</div></div>`
-  return `<div class="dialog"><div class="eyebrow"><i class="bars"></i>Level ${num(g.index + 1)} · ${g.level.name}</div>
-  <h2>${paused ? 'Paused' : won ? 'Level clear' : mode === 'timeout' ? 'Time up' : 'Shields down'}</h2>
-  <p>${won ? 'Score including time and shield bonuses' : g.progressUnits + ' / ' + g.total + ' charge'} <b>${scoreText(g.score)}</b></p>${slots(g.collected)}
-  <div class="actions">${paused ? action('resume', 'Resume', 'play', true) : won ? action(last ? 'levels' : 'next', last ? 'Level select' : 'Next level', last ? 'levels' : 'play', true) : action('retry', 'Try again', 'retry', true)}
-  ${won || paused ? action('retry', 'Restart', 'retry') : action('levels', 'Level select', 'levels')}
-  ${action('menu', 'Main menu', 'home')}</div></div>`
+    ${!g.custom && forward ? action(next, last ? 'Level select' : g.bonusLetters === 6 ? 'Bonus round' : 'Next level', 'play', true) : ''}
+    ${!over && !g.bonusRound ? action('retry', paused || won || g.custom ? 'Restart' : 'Try again', 'retry', !paused && (!won || g.custom)) : ''}
+    ${g.custom ? action('creator', 'Map creator', 'creator') : (!paused && !forward ? action('levels', 'Level select', 'levels', over) : '') + action('menu', 'Main menu', 'home')}</div></div>`
 }

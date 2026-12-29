@@ -90,12 +90,12 @@ output{margin-left:auto;font:14px monospace}
 <svg viewBox="0 0 820 230" role="img" aria-label="Top view of the Snakes 3D Remake snake at 140 units per tile. A one-tile taper, three thin links and a wider dart head.">
 <rect width="820" height="230" fill="#0c162c"/>
 <path d="M0 45H820M0 185H820M60 0V230M200 0V230M340 0V230M480 0V230M620 0V230M760 0V230" fill="none" stroke="#203858" stroke-width="2"/>
-<path d="M54.4 115L200 88.12H636V141.88H200Z" fill="#08bcbd" stroke="#d0ffff" stroke-width="3"/>
-<path d="M54.4 115L200 89.62H636V115Z" fill="#18ded2"/>
+<path d="M54.4 115L200 88.12H636V141.88H200Z" fill="#dd0000" stroke="#d0ffff" stroke-width="3"/>
+<path d="M54.4 115L200 89.62H636V115Z" fill="#ff1111"/>
 <path d="M200 89V141M340 89V141M480 89V141" stroke="#afffff" stroke-width="5"/>
-<path d="M610 64.6L778 115L610 165.4L632.4 115Z" fill="#08a9ad" stroke="#e3ffff" stroke-width="3"/>
-<path d="M611.5 66.6L773 115H653.4Z" fill="#55ffee"/>
-<path d="M611.5 163.4L773 115H653.4Z" fill="#0edfcc"/>
+<path d="M610 64.6L778 115L610 165.4L632.4 115Z" fill="#aa0000" stroke="#e3ffff" stroke-width="3"/>
+<path d="M611.5 66.6L773 115H653.4Z" fill="#ff2222"/>
+<path d="M611.5 163.4L773 115H653.4Z" fill="#cc0000"/>
 <path d="M643.3 86.2L690.92 102.12L653.96 96.1ZM643.3 143.8L690.92 127.88L653.96 133.9Z" fill="#003846"/>
 <g fill="#c1cee1" font-size="21" text-anchor="middle" font-weight="600">
 <text x="130" y="31">Taper</text><text x="410" y="31">Body width</text><text x="690" y="31">Shoulders</text>
@@ -106,15 +106,15 @@ output{margin-left:auto;font:14px monospace}
 </section>
 <section>
 <div class="tag">Snakes 3D Remake &nbsp; / &nbsp; Interactive atlas</div>
-<h2>Follow both faces</h2>
-<p>These are the eight original Snakes 3D Remake boards. Drag the slider to trace the main route from spawn and reveal nearby cells. Choose “Full map” to see the optional detour. The two faces share coordinates so each hole lines up.</p>
+<h2>Explore the twelve reconstructed fields</h2>
+<p>Each field repeats at its edges. The cyan line shows one simulated solution at cruising speed. Use the slider to trace it. All pickup sites and paths are shown together here. In play they activate in stages. Double Diamond is largely speculative.</p>
 <div class="controls"><select aria-label="Course" id="level"></select><button id="survey">Explore</button><button id="all">Full map</button><output id="status"></output></div>
 <input type="range" value="0" min="0" id="step" aria-label="Exploration step">
-<div class="faces"><div><b>TOP</b><svg id="topFace" viewBox="-13 -13 26 26"></svg></div><div><b>UNDERSIDE</b><svg id="bottom" viewBox="-13 -13 26 26"></svg></div></div>
+<svg id="topFace" style="max-width:740px;margin:auto"></svg>
 <div class="legend">
 <span><i style="background:#2ae0cf"></i>Route</span><span><i style="background:#ff647a"></i>Letter</span>
 <span><i style="background:#b22551"></i>Hard wall</span><span><i style="background:#ec8c9f"></i>Breakable wall</span>
-<span><i style="background:#ca96ff"></i>Hole</span><span><i style="background:#60bfff"></i>Speed pad</span>
+<span><i style="background:#11cc33"></i>Energy-Up</span><span><i style="background:#2233ff"></i>Power Path</span><span><i style="background:#cc0000"></i>Slow</span><span><i style="background:#60bfff"></i>Speed pad</span>
 </div>
 <p><small id="details"></small></p>
 </section>
@@ -123,13 +123,16 @@ const data=/*COURSES*/[]
 const $=id=>document.getElementById(id)
 const step=$('step')
 let showAll=true
-data.forEach((course,i)=>$('level').add(new Option('0'+(i+1)+'   '+course.name,i)))
+data.forEach((course,i)=>$('level').add(new Option(String(i+1).padStart(2,'0')+'   '+course.name,i)))
 function render(){
  const board=data[+$('level').value]
  const end=+step.value,route=board.path.slice(0,end+1)
  const [x,y,side]=route.at(-1)
  $('status').textContent=showAll?'Full route':(end+' / '+step.max+'   '+(side===1?'Top':'Underside'))
- for(const s of [1,-1]){
+ const radius=board.width/2+1
+ $('topFace').setAttribute('viewBox',[-radius,-radius,2*radius,2*radius].join(' '))
+ const s=1
+ {
    const cell=(cx,cy,r,col,stroke='none')=>{
      let n=board.hex?6:4
      let pts=Array.from({length:n},(_,i)=>{
@@ -142,13 +145,13 @@ function render(){
    if(s===-1&&!board.dual)svg='<text text-anchor="middle" fill="#7692bb" font-size="1.15">Single surface</text>'
    for(const [cx,cy,f,type] of board.cells){
      if(s!==f||!showAll&&!route.some(([u,v,k])=>k===s&&Math.hypot(u-cx,v-cy)<4.8))continue
-     svg+=cell(cx,cy,board.hex?.535:.65,({wall:'#b22551',soft:'#ec8c9f',pad:'#60bfff',token:'#ff647a'})[type]||(s===1?'#244470':'#432e68'))
+     svg+=cell(cx,cy,board.hex?.535:.65,({site:'#11cc33',path:'#2233ff',slow:'#cc0000',wall:'#b22551',soft:'#ec8c9f',pad:'#60bfff',token:'#ff647a'})[type]||(s===1?'#244470':'#432e68'))
      if(type==='hole')svg+=cell(cx,cy,.44,'#000','#d4aaff')
      if(type==='token')svg+='<text x="'+cx+'" y="'+(cy+.26)+'" font-size=".7" font-weight="800" text-anchor="middle" fill="#101625">'+board.letter+'</text>'
    }
    for(let i=1;i<route.length;i++){
     const [a,b,c]=route[i-1],[d,e,f]=route[i]
-    if(c===s)svg+='<path d="M'+a+' '+b+' L'+d+' '+e+'" stroke="#2ae0cf" stroke-width=".18"/>'
+    if(c===s&&Math.hypot(a-d,b-e)<1.2)svg+='<path d="M'+a+' '+b+' L'+d+' '+e+'" stroke="#2ae0cf" stroke-width=".18"/>'
     if(f!==c)svg+=cell(d,e,.3,'#dcb6ff')
    }
    if(side===s)svg+=cell(x,y,.4,'white')

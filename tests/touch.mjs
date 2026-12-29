@@ -1,3 +1,4 @@
+import { replay } from './replay.mjs'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
@@ -14,7 +15,8 @@ const errors = []
 p.on('pageerror', (e) => errors.push(e))
 // Only control the clock. Play through the rendered UI using touch events.
 await p.addInitScript(() => {
-  let t = 0, callbacks = []
+  let t = 0,
+    callbacks = []
   window.requestAnimationFrame = (fn) => callbacks.push(fn)
   window.advance = (frames, ms) => {
     while (frames-- > 0) {
@@ -29,7 +31,7 @@ const read = (selector) => p.locator(selector).textContent()
 async function tap(id) {
   if (id === 'left' || id === 'right') {
     const { width, height } = p.viewportSize()
-    return p.touchscreen.tap(width * (id === 'left' ? .22 : .78), height * .55)
+    return p.touchscreen.tap(width * (id === 'left' ? 0.22 : 0.78), height * 0.55)
   }
   const target = button(id)
   await target.evaluate((el) => el.scrollIntoView({ block: 'nearest', behavior: 'instant' }))
@@ -52,7 +54,7 @@ async function start(id) {
   assert.equal(await read('#callout strong'), '1')
   assert.equal(await p.locator('.touch button:enabled').count(), 0)
   await tap('right')
-  if (id === 'level5') await tap('sharpL')
+  if (id === 'level6') await tap('sharpL')
   await tap('fast')
   await checkLock('')
   await tap('slow')
@@ -62,16 +64,7 @@ async function start(id) {
   assert.equal(await p.locator('.touch button:disabled').count(), 0)
   await checkLock('')
 }
-async function clear(route, goal) {
-  // Times are in tenths of a second from the previous tap.
-  for (const [direction, frames] of route) {
-    if (direction) await tap(direction)
-    await tick(frames)
-  }
-  assert.equal(await read('#progress'), goal + ' / ' + goal)
-  assert.equal(await read('#shields'), '◆◆◆')
-  assert.equal(await read('h2'), 'Level clear')
-}
+const turn = (d) => tap({ 1: 'right', '-1': 'left', 2: 'sharpR', '-2': 'sharpL' }[d])
 try {
   await p.goto(process.env.URL || 'http://localhost:5173/')
   await p.waitForSelector('.menu', { state: 'attached' })
@@ -89,7 +82,7 @@ try {
   await tap('fast')
   await checkLock('fast')
   await tick(9, 125)
-  assert.equal(await read('#progress'), '1 / 21')
+  assert.equal(await read('#score'), '000200')
   await p.setViewportSize(landscape)
   await checkLock('fast')
   await tap('pause')
@@ -99,10 +92,10 @@ try {
   await tap('pause')
   await start('retry')
   await tap('slow')
-  await tick(12, 125)
-  assert.equal(await read('#progress'), '0 / 21')
+  await tick(9, 125)
+  assert.equal(await read('#score'), '000000')
   await tick(8, 125)
-  assert.equal(await read('#progress'), '1 / 21')
+  assert.equal(await read('#score'), '000200')
   await tap('slow')
   await checkLock('')
   console.log('Speed, lock switching, rotation, pause, resume and restart passed')
@@ -110,13 +103,15 @@ try {
   await tap('pause')
   await p.setViewportSize(portrait)
   await start('retry')
-  await clear([['', 27], ['left', 27], ['right', 18], ['right', 53], ['right', 22]], 21)
-  assert.equal(await read('.dialog .found'), 'N')
-  console.log('First Light cleared by tapping both halves in portrait')
-
+  await replay(0, turn, tick, read)
   await tap('menu')
+  await p.evaluate(() =>
+    localStorage.setItem('snakes-solo-scores', JSON.stringify([10, 20, 30, 40, 50, 60])),
+  )
+  await p.reload()
+  await p.waitForSelector('.menu', { state: 'attached' })
   await tap('levels')
-  await start('level5')
+  await start('level6')
   for (const size of [portrait, landscape]) {
     await p.setViewportSize(size)
     const ids = ['sharpL', 'slow', 'fast', 'sharpR']
@@ -130,22 +125,22 @@ try {
     }
     assert.ok(edge <= size.width)
   }
-  // Rejoin the gold path via a sharp right, then follow it across both faces.
+
   await tap('fast')
   await checkLock('fast')
   // Resizing clears WebGL's drawing buffer. Repaint at the same game time.
-  await p.waitForFunction(() => {
-    const stage = document.querySelector('#stage')
-    return stage.width > stage.height
-  }, null, { polling: 50 })
+  await p.waitForFunction(
+    () => {
+      const stage = document.querySelector('#stage')
+      return stage.width > stage.height
+    },
+    null,
+    { polling: 50 },
+  )
   await tick(1, 0)
   await p.screenshot({ path: '.work/hex-touch.png' })
   await tap('fast')
-  await clear([
-    ['left', 4], ['sharpR', 4], ['left', 50], ['sharpL', 32], ['sharpL', 40],
-    ['left', 11], ['sharpL', 16], ['right', 28], ['right', 12],
-  ], 39)
-  console.log('Prism Bend cleared using all four hex turns in landscape')
+  await replay(6, turn, tick, read)
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

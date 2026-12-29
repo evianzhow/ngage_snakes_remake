@@ -30,7 +30,8 @@ export function zoomAt(view, factor, x = 0, y = 0) {
 // an abrupt half-turn. Frame the outer corners of the shared plane.
 export function frameCamera(camera, view, level, width, height) {
   const { yaw, pitch, zoom } = view
-  const { hex, size } = level
+  const { size } = level
+  const hex = level.hex && !level.width
   const c = Math.cos(yaw),
     s = Math.sin(yaw),
     h = Math.cos(pitch),

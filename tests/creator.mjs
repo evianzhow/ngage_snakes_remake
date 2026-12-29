@@ -77,8 +77,8 @@ async function flip(to) {
   assert.equal(await p.locator('.viewport').getAttribute('data-face'), to)
 }
 const board = p.locator('canvas.map-board')
-const square = geometry({ grid: 'square', size: 10 })
-const hex = geometry({ grid: 'hex', size: 5 })
+const square = geometry({ version: 2, topology: 'infinite', grid: 'square', size: 10 })
+const hex = geometry({ version: 2, topology: 'infinite', grid: 'hex', size: 10 })
 async function project(level, q, r, side = 1, view = initialView(side)) {
   const box = await board.boundingBox()
   const camera = new T.PerspectiveCamera(27, 1, 0.1, 1000)
@@ -112,17 +112,26 @@ async function clear() {
   await p.touchscreen.tap(150, 180)
   await tick(32)
   assert.equal(await read('.dialog h2'), 'Map clear')
-  assert.equal(await read('#shields'), '◆◆◆')
+  assert.equal(await p.locator('#evolve').getAttribute('aria-valuenow'), '0')
   await tap('[data-do=creator]')
 }
 try {
   await home()
   await snapshot('map-library')
   await click('originals')
-  assert.equal(await p.locator('.map-item').count(), 8)
+  assert.equal(await p.locator('.map-item').count(), 12)
   await tap('[data-index="5"] [data-cmd=copy]')
   await tick(2)
   await snapshot('map-desktop')
+  await tap('summary')
+  const original = (await exported()).map
+  assert.equal(original.paths.length, 10)
+  assert.equal(original.topology, 'infinite')
+  await tap('[data-rule-action=add]')
+  assert.equal((await exported()).map.paths.length, 11)
+  await click('undo')
+  assert.deepEqual((await exported()).map, original)
+  await tap('summary')
   await click('bottom')
   await tick(1)
   // Halfway through the 350 ms pitch the board is exactly edge-on.
@@ -143,7 +152,11 @@ try {
     await snapshot('map-' + width)
     assert.deepEqual(
       await p.evaluate(() =>
-        Array.from(document.querySelectorAll('.editing button,.editing input,.map-board'))
+        Array.from(
+          document.querySelectorAll(
+            '.editing header button,.editing header input,.drawing button,.map-board',
+          ),
+        )
           .filter((el) => {
             const b = el.getBoundingClientRect()
             return b.left < 0 || b.top < 0 || b.bottom > innerHeight + 1 || b.right > innerWidth + 1
@@ -159,8 +172,17 @@ try {
   await fill('#new-name', 'Square playtest')
   await fill('#map-size', '10')
   await tap('[type=submit]')
+  async function targetOne() {
+    await tap('summary')
+    await p.locator('[data-rule=target]').evaluate((el) => {
+      el.value = '1'
+      el.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await tap('summary')
+  }
+  await targetOne()
   await click('test')
-  assert.match(await read('[role=status]'), /Add at least one/)
+  assert.match(await read('[role=status]'), /Add an Energy-Up/)
   // A normal drag must only orbit, leaving the board unpainted.
   const { height } = await board.boundingBox()
   await drag(0.12 * height, 0.58 * height)
@@ -168,17 +190,17 @@ try {
   const view = initialView()
   view.pitch -= 0.58 * Math.PI
   view.yaw -= 0.12 * 2 * Math.PI
-  await p.mouse.click(...(await project(square, -1.5, -2.5, -1, view)))
+  await p.mouse.click(...(await project(square, -1, -2, -1, view)))
   await tick(1)
-  assert.equal(at((await exported()).map, 1, -1.5, -2.5), '*')
+  assert.deepEqual((await exported()).map.sites, [[4, 3, 1]])
   await click('undo')
   await drag(-0.12 * height, -0.58 * height)
   assert.equal(await read('.counts'), 'Top · 0 food')
   await click('reset')
   await click('paint')
-  await p.mouse.move(...(await project(square, -3.5, -2.5)))
+  await p.mouse.move(...(await project(square, -3, -2)))
   await p.mouse.down()
-  await p.mouse.move(...(await project(square, 3.5, -2.5)), { steps: 3 })
+  await p.mouse.move(...(await project(square, 4, -2)), { steps: 3 })
   await p.mouse.up()
   assert.equal(await read('.counts'), 'Top · 8 food')
   await click('undo')
@@ -188,27 +210,28 @@ try {
   await click('undo')
   await click('orbit')
   for (const [code, coords] of [
-    ['#', '-2.5,0.5'],
-    ['x', '-1.5,1.5'],
-    ['O', '3.5,0.5'],
-    ['>', '0.5,1.5'],
-    ['*', '0.5,1.5'],
+    ['#', '-2,0'],
+    ['x', '-1,1'],
+    ['O', '3,0'],
+    ['>', '0,-1'],
+    ['*', '0,-1'],
   ]) {
     await tap(brush(code))
     await place(square, ...coords.split(',').map(Number))
   }
   await flip('bottom')
   await tap(brush('L'))
-  await place(square, 0.5, 1.5, -1)
+  await place(square, 0, -1, -1)
   await click('save')
   assert.equal(await read('.state'), 'Saved')
   const { map, file } = await exported()
-  assert.equal(at(map, 0, 0.5, 1.5), '+')
-  assert.equal(at(map, 1, 0.5, 1.5), 'L')
-  assert.equal(at(map, 1, 3.5, 0.5), 'O')
-  assert.equal(at(map, 0, 3.5, 0.5), 'O')
-  assert.equal(at(map, 0, -2.5, 0.5), '#')
-  assert.equal(at(map, 0, -1.5, 1.5), 'x')
+  assert.equal(at(map, 0, 0, -1), '>')
+  assert.deepEqual(map.sites, [[5, 4, 0]])
+  assert.equal(at(map, 1, 0, -1), 'L')
+  assert.equal(at(map, 1, 3, 0), 'O')
+  assert.equal(at(map, 0, 3, 0), 'O')
+  assert.equal(at(map, 0, -2, 0), '#')
+  assert.equal(at(map, 0, -1, 1), 'x')
   await home()
   assert.equal(await read('.map-item strong'), 'Square playtest')
   await click('load')
@@ -226,7 +249,7 @@ try {
   await click('back')
   await p.setViewportSize({ width: 390, height: 844 })
   await click('hex')
-  await fill('#map-size', '5')
+  await fill('#map-size', '10')
   await fill('#new-name', 'Hex circuit')
   await click('first-bottom')
   await tap('[type=submit]')
@@ -255,20 +278,21 @@ try {
   const zoomed = { ...initialView(), zoom: 2 }
   await p.touchscreen.tap(...(await project(hex, 0, 1, 1, zoomed)))
   await tick(1)
-  assert.equal(at((await exported()).map, 0, 0, 1), '*')
+  assert.deepEqual((await exported()).map.sites, [[5, 6, 0]])
   await click('zoom')
   await tap(brush('O'))
-  await place(hex, 0, 2)
+  await place(hex, 0, -1)
   await flip('bottom')
   await tap(brush('*'))
-  await place(hex, 0, 3, -1)
+  await place(hex, 0, 0, -1)
   await flip('top')
   await tap(brush('.'))
   await place(hex, 0, 1)
+  await targetOne()
   const testMap = (await exported()).map
   assert.equal(at(testMap, 0, 0, 1), '.')
-  assert.equal(at(testMap, 1, 0, 3), '*')
-  assert.equal(at(testMap, 0, 0, 2), 'O')
+  assert.deepEqual(testMap.sites, [[5, 5, 1]])
+  assert.equal(at(testMap, 0, 0, -1), 'O')
   await click('test')
   await tick(1)
   await p.touchscreen.tap(180, 410)
@@ -277,7 +301,7 @@ try {
   await tap('[data-do=retry]')
   await tick(1)
   await p.touchscreen.tap(180, 410)
-  await tick(29)
+  await tick(28)
   assert.match(await read('#face'), /Underside/)
   await tick(5)
   assert.equal(await read('.dialog h2'), 'Map clear')
@@ -286,7 +310,7 @@ try {
   await click('save')
   await home()
   assert.equal(await p.locator('.map-item').count(), 2)
-  assert.equal(await p.evaluate(() => localStorage.getItem('coilshift-scores')), null)
+  assert.equal(await p.evaluate(() => localStorage.getItem('snakes-solo-scores')), null)
   const stored = await p.evaluate(() =>
     Object.keys(localStorage)
       .filter((k) => k.startsWith('snake3d:map:'))

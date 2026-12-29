@@ -630,3 +630,82 @@
 .first-face {
   margin-top: 12px;
 }
+.maker select {
+  background: #111732;
+  color: white;
+  border: 1px solid #53588c;
+  border-radius: 4px;
+  padding: 7px;
+  max-width: 100%;
+  font: inherit;
+}
+.maker aside:has(.course-rules) .palette {
+  grid-template-columns: repeat(3, 1fr);
+}
+.maker aside:has(.course-rules) .palette button {
+  height: 60px;
+  padding: 0;
+  font-size: 10px;
+}
+.maker .palette b {
+  font-size: 22px;
+  color: #99bbff;
+}
+.course-rules {
+  margin: 12px 0;
+  color: #d6defb;
+  font-size: 13px;
+}
+.course-rules summary {
+  cursor: pointer;
+  color: #75f5e2;
+  font-size: 15px;
+  padding: 8px 0;
+}
+#course-rules label,
+#course-rules div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 6px 0;
+}
+#course-rules h3 {
+  margin-top: 16px;
+}
+#course-rules input,
+#course-rules select {
+  width: 53%;
+  min-height: 32px;
+  margin: 0;
+}
+#course-rules button {
+  font-size: 11px;
+  padding: 4px;
+  flex: 1;
+}
+#course-rules p {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  color: #afbce0;
+}
+.maker.editing [role='status'] {
+  position: sticky;
+  bottom: 0;
+  background: #090d23;
+  padding: 6px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .maker aside:has(.course-rules) {
+    max-height: 34dvh;
+  }
+  .maker aside:has(.course-rules) .palette {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .maker aside:has(.course-rules) .palette button {
+    height: 46px;
+  }
+}
+.maker aside {
+  scroll-padding-bottom: 5rem;
+}

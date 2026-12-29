@@ -23,7 +23,7 @@ try {
       const stage = document.querySelector('#stage').getBoundingClientRect()
       const outside = Array.from(
         document.querySelectorAll(
-          '.menu button, .acknowledgements :is(a, button, p), .touch button, #tools button, .record, h1, .preview-title, #preview-hint, .vitals, #callout, .score',
+          '.menu button, .acknowledgements :is(a, button, p), .touch button, #tools button, .record, h1, .preview-title, #preview-hint, .readings, #callout, .clock, .reservoirs',
         ),
       )
         .filter((el) => {

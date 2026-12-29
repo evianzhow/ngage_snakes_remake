@@ -2,6 +2,33 @@ import * as T from 'three'
 
 // Straight-cut silhouettes on an 80 × 100 grid. The A has a through-hole.
 const outlines = {
+  S: [
+    [0, 0],
+    [0, 20],
+    [60, 20],
+    [60, 40],
+    [0, 40],
+    [0, 100],
+    [80, 100],
+    [80, 80],
+    [20, 80],
+    [20, 60],
+    [80, 60],
+    [80, 0],
+  ],
+  K: [
+    [0, 0],
+    [0, 100],
+    [20, 100],
+    [20, 60],
+    [55, 100],
+    [80, 100],
+    [37, 50],
+    [80, 0],
+    [55, 0],
+    [20, 40],
+    [20, 0],
+  ],
   N: [
     [0, 0],
     [0, 100],
@@ -96,9 +123,9 @@ function letterGeometry(letter) {
   for (let i = 0; i < normals.count; i++) {
     const z = Math.abs(normals.getZ(i))
     const light = normals.getY(i) - 0.52 * normals.getX(i)
-    if (z > 0.99) color.set(0xffbadb)
-    else if (z > 0.01) color.set(light > 0 ? 0xfff4fa : 0xff669e)
-    else color.set(light > 0.7 ? 0xff508f : light > 0 ? 0xd52972 : 0x8c1962)
+    if (z > 0.99) color.set(0xffffff)
+    else if (z > 0.01) color.set(light > 0 ? 0xfff4fa : 0x99bbcc)
+    else color.set(light > 0.7 ? 0x99bbcc : light > 0 ? 0x667799 : 0x334455)
     colors.setXYZ(i, color.r, color.g, color.b)
   }
   geometry.setAttribute('color', colors)
