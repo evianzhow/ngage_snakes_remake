@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a problem with gameplay, controls, the interface or Map Creator.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please [search existing issues](https://github.com/evianzhow/ngage_snakes_remake/issues) first. If a level works but needs balancing or a layout correction, use [Map enhancement](https://github.com/evianzhow/ngage_snakes_remake/issues/new?template=03-map.yml).
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the problem?
+      description: Include the level or editor action, the controls you used and how often it happens.
+      placeholder: |
+        1. Open Level select and choose Hex Run.
+        2. After the countdown, tap the sharp left arrow.
+        3. Pause and resume.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Include any visible error message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Where did you play?
+      options:
+        - GitHub Pages
+        - Standalone HTML file
+        - Local development or preview server
+        - Other or unsure
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device, browser and input method
+      placeholder: "Windows 11, Chrome, keyboard and mouse"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, logs or custom map
+      description: Attach a screenshot, paste a relevant console message or link to the exported map. Remove personal details and secrets first.

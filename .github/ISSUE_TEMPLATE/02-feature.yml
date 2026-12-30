@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest a new capability or improvement for players or map creators.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please [search existing issues](https://github.com/evianzhow/ngage_snakes_remake/issues) first. Keep each request focused on one improvement. For changes to a particular course, use [Map enhancement](https://github.com/evianzhow/ngage_snakes_remake/issues/new?template=03-map.yml).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which area would change?
+      options:
+        - Gameplay and controls
+        - Menus, HUD and accessibility
+        - Map Creator and map files
+        - Graphics and audio
+        - Scores and progression
+        - Documentation and contributor tools
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe who would benefit and where the current experience gets in the way.
+      placeholder: I want to compare two routes through my custom map without losing the first result.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should it work?
+      description: Give an example of what a player or map creator could do after the change.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How could we check that it works?
+      placeholder: After two playtests of the same draft, I can compare both finish times in Map Creator.
+  - type: textarea
+    id: context
+    attributes:
+      label: Alternatives and references
+      description: Share any workarounds, mockups or related issues. For original-game behavior, include a recording timestamp or manual page if available.

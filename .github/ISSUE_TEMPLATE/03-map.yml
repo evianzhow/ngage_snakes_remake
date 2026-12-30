@@ -1,0 +1,72 @@
+name: Map enhancement
+description: Improve a course layout, path, pickup, timer or difficulty.
+title: "[Map] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include the level name in the title. Please [check for similar reports](https://github.com/evianzhow/ngage_snakes_remake/issues) first.
+        See the [campaign settings](https://github.com/evianzhow/ngage_snakes_remake/blob/main/docs/solo.md) and [original gameplay observations](https://github.com/evianzhow/ngage_snakes_remake/blob/main/docs/research/README.md) for comparisons.
+  - type: dropdown
+    id: course
+    attributes:
+      label: Which course?
+      options:
+        - 01 Initial
+        - 02 First Steps
+        - 03 Triple Path
+        - 04 Branches
+        - 05 Paired
+        - 06 Snaking
+        - 07 Pickup Path
+        - 08 Straight Lines
+        - 09 Hex Run
+        - 10 Framed
+        - 11 Paperclip
+        - 12 Double Diamond
+        - Bonus round
+        - Custom or new map
+    validations:
+      required: true
+  - type: dropdown
+    id: goal
+    attributes:
+      label: What is the main goal?
+      options:
+        - Improve balance or playability
+        - Correct a difference from the original game
+        - Improve visibility or navigation
+        - Propose a new course or variant
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: location
+    attributes:
+      label: Where does the map need work?
+      description: Describe the route and what happens. A landmark, path ID, pickup number or tile coordinate helps us find the spot.
+      placeholder: On the last bend before the second diamond, a missed turn leaves too little time to rejoin the path.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you change and why?
+      description: Describe the desired result. If you know the specific tile, timer, Evolve target or unlock rule to adjust, include it here.
+    validations:
+      required: true
+  - type: textarea
+    id: playtest
+    attributes:
+      label: Playtest results
+      description: If you tried it, compare a clean route with a missed turn or wall hit. Mention boost use, retries and time remaining or progress at timeout.
+      placeholder: |
+        Clean route, no boost — cleared with 6 seconds left.
+        One missed turn — timed out with 3 Evolve units left.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Map file or supporting evidence
+      description: |
+        Link a proposed JSON export, pull request or screenshot. For a reconstruction correction, include the recording and timestamp or manual page if available. Please leave game files and ROMs out of the issue.

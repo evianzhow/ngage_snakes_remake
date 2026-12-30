@@ -92,6 +92,8 @@ Run one suite with `node tests/creator.mjs`, `node tests/viewport.mjs`, `node te
 
 ### Contributing
 
+[Open an issue](https://github.com/evianzhow/ngage_snakes_remake/issues/new/choose) to report a **bug**, request a **feature** or suggest a **map enhancement**. Use the map form for level balance and reconstruction corrections. You can propose a change without editing the map yourself.
+
 Each stage has a standalone JSON file in [src/maps/campaign](src/maps/campaign/). To propose a playability fix for one stage, such as [First Steps](src/maps/campaign/02-first-steps.json), follow these steps.
 
 1. Choose **Map Creator → Campaign → Copy** for that level, or import its JSON directly.
@@ -100,8 +102,6 @@ Each stage has a standalone JSON file in [src/maps/campaign](src/maps/campaign/)
 4. Run `npm test` and `npm run build`. In your pull request, describe the problem, the route you tried and how much time remained. Include the changed preset and any relevant test or documentation updates.
 
 For gameplay or editor changes, include a regression test and run the relevant browser suite. The field study and tests [search for playable routes](scripts/routes.js) from the current presets. If a change corrects the reconstruction, cite the recording, timestamp and landmark when possible. Balance changes are welcome too.
-
-For bug reports, include the course or exported map, browser, input method, and steps to reproduce the issue.
 
 ## Credits
 
