@@ -116,7 +116,7 @@ test('only holes flip a looping map, bordered courses also flip at the rim', () 
     assert.equal(hole.dir, 1)
   }
 })
-test('serial sites rotate, later groups appear and the gate uses pickup count', () => {
+test('serial campaign sites open once, later groups and paths unlock by pickup count', () => {
   const g = new Run(2),
     e = g.evolution
   g.score = 4200
@@ -125,8 +125,8 @@ test('serial sites rotate, later groups appear and the gate uses pickup count', 
     assert.deepEqual([...g.gems], [e.sites[i]])
     e.visit(e.sites[i], {})
   }
-  assert.ok(g.gems.has(e.sites[0]))
-  assert.equal(g.gems.size, 9)
+  assert.ok(!g.gems.has(e.sites[0]))
+  assert.equal(g.gems.size, 8)
   assert.equal(g.score, 4235)
   assert.deepEqual(
     e.active.map((p) => p.id),
@@ -142,8 +142,10 @@ test('serial sites rotate, later groups appear and the gate uses pickup count', 
   assert.equal(g.multi, 1)
   assert.equal(e.active[0].id, 'B')
 })
-test('parallel sites return independently, movement consumes limited fuel', () => {
-  const g = new Run(3),
+test('custom parallel sites return independently, movement consumes limited fuel', () => {
+  const map = structuredClone(maps[3])
+  map.rules.respawn = 10
+  const g = new Run(map),
     e = g.evolution
   assert.equal(g.gems.size, 4)
   e.multiplier = 6
@@ -167,6 +169,7 @@ test('breakable damage, solid deflection, zero energy and self collision', () =>
   assert.ok(!g.blocks.has(k))
   assert.equal(g.evolution.energy, 35)
   const wall = key(g.next)
+  g.length = 10
   g.evolution.energy = 100
   g.blocks.add(wall)
   g.hard.add(wall)
@@ -176,12 +179,17 @@ test('breakable damage, solid deflection, zero energy and self collision', () =>
   assert.equal(g.evolution.energy, 55)
   g.evolution.damage(true)
   g.evolution.damage(true)
+  assert.equal(g.evolution.energy, 0)
+  assert.equal(g.length, 2)
+  assert.equal(g.ended, false)
+  g.evolution.damage(true)
   assert.equal(g.ended, 'lost')
   assert.equal(g.lives, 2)
   const h = new Run(1)
   h.next = h.body[1]
   h.step()
   assert.equal(h.ended, 'lost')
+  assert.equal(h.cause, 'tail')
 })
 test('editor undo restores layered cells and rejects invalid routes, loops and gates', () => {
   const draft = new Draft(course('hex', 10))

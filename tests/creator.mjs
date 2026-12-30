@@ -104,8 +104,9 @@ async function drag(dx, dy) {
 async function exported() {
   const download = p.waitForEvent('download')
   await click('export')
-  const file = await (await download).path()
-  return { file, map: parse(readFileSync(file, 'utf8')) }
+  const result = await download
+  const file = await result.path()
+  return { file, name: result.suggestedFilename(), map: parse(readFileSync(file, 'utf8')) }
 }
 async function clear() {
   await tick(1)
@@ -124,7 +125,9 @@ try {
   await tick(2)
   await snapshot('map-desktop')
   await tap('summary')
-  const original = (await exported()).map
+  const { name, map: original } = await exported()
+  assert.equal(name, '06-snaking.json')
+  assert.deepEqual(original, parse(readFileSync('src/maps/campaign/' + name, 'utf8')))
   assert.equal(original.paths.length, 10)
   assert.equal(original.topology, 'infinite')
   await tap('[data-rule-action=add]')

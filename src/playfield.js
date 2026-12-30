@@ -2,6 +2,7 @@ import { flatTile, tileModels } from './tiles.js'
 import * as T from 'three'
 import { point, inside, fromXY, toXY, key, holeKey } from './maps/grid.js'
 import { bodyMesh } from './models.js'
+import { reflectiveFloor, pathWave } from './paths.js'
 import { letterPickup } from './letters.js'
 
 const V = (...args) => new T.Vector3(...args)
@@ -35,11 +36,14 @@ export function createPlayfield(game, parts, diamond) {
   const models = tileModels(hex)
   const { rim, soft, solid, pad } = models
   const tileLayers = []
+  const wave = game.evolution && pathWave(game)
+  const pathCells = new Map()
   function layer(geometry, side, color, outline = false) {
     const batch = new T.InstancedMesh(geometry, new T.MeshBasicMaterial({ side }), cells.length)
     world.add(batch)
     batch.frustumCulled = false
     tileLayers.push({ batch, colors: [], outline, color })
+    return batch
   }
   const transform = new T.Matrix4()
   function terrain() {
@@ -65,12 +69,7 @@ export function createPlayfield(game, parts, diamond) {
     black = new T.Color(0x050813),
     scratch = new T.Color()
   let lastReveal = -1
-  let revision
   function reveal(value) {
-    if (game.evolution && revision !== game.evolution.revision) {
-      revision = game.evolution.revision
-      terrain()
-    }
     if (lastReveal === value) return
     lastReveal = value
     for (const { batch, colors, outline } of tileLayers) {
@@ -85,25 +84,13 @@ export function createPlayfield(game, parts, diamond) {
   // Bands meet at their edges, with no overlapping fills or depth offsets.
   // Opposite winding selects exactly one color per tile from either viewpoint.
   layer(flatTile(hex, 0.44, 0.5), T.DoubleSide, () => 0x000000)
-  layer(
-    flatTile(hex, 0.411, 0.44),
-    T.DoubleSide,
-    (q, r) => {
-      if (level.width)
-        return level.topology === 'bordered' &&
-          toXY(level, { q, r }).some((v) => v === 0 || v === level.width - 1)
-          ? 0x9955cc
-          : 0
-      const edge = Math.max(Math.abs(q), Math.abs(r), hex ? Math.abs(q + r) : 0) === n
-      return edge ? (level.dual ? 0xc485ff : 0xe54564) : 0x09132a
-    },
-    true,
-  )
+  layer(flatTile(hex, 0.411, 0.44), T.DoubleSide, () => level.width ? 0 : 0x09132a, true)
   const face = flatTile(hex, 0, 0.411)
   for (const s of level.dual ? [1, -1] : [1]) {
-    layer(face, s === 1 ? T.FrontSide : T.BackSide, (q, r) => {
+    const glossy = wave && game.paths.some((path) => path.face === (s === 1 ? 0 : 1))
+    const surface = layer(glossy ? face.clone() : face, s === 1 ? T.FrontSide : T.BackSide, (q, r) => {
       const k = key({ q, r, s })
-      if (game.lanes.has(k))
+      if (!wave && game.lanes.has(k))
         return game.selected?.has(k) ? 0x00ccff : game.ends.has(k) ? 0x5599ff : 0x0044ff
       if (game.slow.has(k)) return 0xbb0000
       if (level.width && game.pads.has(k)) return 0x00cc00
@@ -121,6 +108,13 @@ export function createPlayfield(game, parts, diamond) {
       const lightness = 0.257 + 0.066 * Math.cos((q - r) * 0.26) + 0.025 * ((q + r) & 1)
       return new T.Color().setHSL(hue, 0.65, lightness, T.SRGBColorSpace)
     })
+    if (glossy) {
+      const attr = reflectiveFloor(surface)
+      let index = 0
+      for (const { q, r } of cells) {
+        if (!game.holes.has(holeKey({ q, r }))) pathCells.set(key({ q, r, s }), { attr, index: index++ })
+      }
+    }
   }
 
   const rims = []
@@ -143,8 +137,8 @@ export function createPlayfield(game, parts, diamond) {
     stars = new Map(),
     refills = new Map()
   const mark = new T.Mesh(
-    flatTile(hex, 0, 0.099),
-    new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide }),
+    new T.BoxGeometry(0.25, 0.055, 0.25),
+    new T.MeshBasicMaterial({ color: 0xddeeff }),
   )
   const red = new T.Mesh(
     new T.OctahedronGeometry(0.31),
@@ -176,17 +170,39 @@ export function createPlayfield(game, parts, diamond) {
     token.object.position.copy(location(game.letter))
     token.object.userData.tile = game.letter
   }
-  function extras(side, time, camera) {
+  function extras(side, time, camera, pose) {
+    const starts = side && camera && wave ? wave(time) : null
+    const covered = new Set(pose?.body.map(key))
+    if (pose?.oldTail) covered.add(key(pose.oldTail))
+    if (pose?.contact?.marker) covered.add(pose.contact.k)
+    let phase = 0
     for (const [k, obj] of markers) {
-      obj.visible = side === obj.userData.tile.s && game.lanes.has(k)
-      obj.scale.setScalar(game.ends.has(k) ? 1.95 : 1)
+      const end = Number(game.ends.has(k))
+      const fade = starts
+        ? T.MathUtils.smoothstep(time - (starts.get(k) ?? Infinity), 0, 0.22)
+        : Number(game.lanes.has(k))
+      const cell = pathCells.get(k)
+      if (cell) {
+        const { attr, index } = cell
+        const amount = Math.fround(starts ? fade * lastReveal : 0)
+        if (attr.getX(index) !== amount || attr.getY(index) !== end) {
+          attr.setXY(index, amount, end)
+          attr.needsUpdate = true
+        }
+      }
+      phase += 0.53
+      obj.visible = fade > 0 && side === obj.userData.tile.s && !covered.has(k)
+      if (!obj.visible) continue
+      obj.scale.setScalar(fade * (1 + 0.55 * end))
+      obj.position.y = side * (0.23 + 0.055 * Math.sin(time * 3 + phase))
+      obj.rotation.set(0.46 * Math.sin(time * 2 + phase), time * 2.2 + phase, 0.32)
     }
     for (const [objects, active] of [
       [stars, game.stars],
       [refills, game.refills],
     ])
       for (const [k, obj] of objects) {
-        obj.visible = side === obj.userData.tile.s && active.has(k)
+        obj.visible = side === obj.userData.tile.s && active.has(k) && !pose?.ended
         if (objects === stars && camera) {
           obj.quaternion.copy(camera.quaternion)
           obj.rotateZ(Math.sin(time * 3) * 0.24)
@@ -226,7 +242,7 @@ export function createPlayfield(game, parts, diamond) {
       obstacles,
       game.blocks,
       (k) => (game.hard.has(k) ? solid : soft),
-      (k) => (game.hard.has(k) ? 0.42 : 0.25),
+      (k) => (game.hard.has(k) ? 0.45 : 0.36),
     )
     syncMeshes(
       pads,
@@ -365,6 +381,7 @@ export function createPlayfield(game, parts, diamond) {
     reveal,
     rims,
     obstacles,
+    markers,
     gems,
     nose,
     chain,

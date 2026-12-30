@@ -3,6 +3,7 @@ import { maps, bonusRound } from './maps/campaign.js'
 import { decode } from './maps/format.js'
 
 import { Evolution } from './evolution.js'
+import { deflect } from './deflection.js'
 
 export const word = 'NGAGE'
 export const fullSet = (1 << word.length) - 1
@@ -17,6 +18,7 @@ export class Run {
     Object.assign(this, decode(this.map))
     this.dirs = this.level.hex ? 6 : 4
     this.lives = lives
+    this.reset()
     this.evolution = this.map.version === 2 ? new Evolution(this) : null
     this.total = this.evolution?.rules.target ?? this.gems.size
     this.bonus = 0
@@ -38,7 +40,6 @@ export class Run {
     this.entryLives = lives
     this.ended = false
     this.countdown = 2.5
-    this.reset()
   }
   award(n) {
     this.score += n
@@ -71,6 +72,7 @@ export class Run {
     this.progress = 0
     this.boost = 0
     this.velocity = 1
+    this.recovery = 0
     this.contact = null
     this.length = 4
     this.oldTail = null
@@ -92,7 +94,9 @@ export class Run {
   get flipping() {
     return this.next && this.next.s !== this.body[0].s
   }
-  end(result) {
+  end(result, cause = result) {
+    if (this.ended) return
+    this.cause = cause
     if (this.bonusRound && result === 'won') this.lives++
     if (this.evolution && !this.bonusRound && result !== 'won')
       this.lives = Math.max(0, this.lives - 1)
@@ -105,6 +109,7 @@ export class Run {
     const tile = this.next
     if (!tile || this.contact) return
     const k = key(tile)
+    const marker = this.lanes.has(k)
     const kind = this.blocks.has(k)
       ? this.hard.has(k)
         ? 'solid'
@@ -113,9 +118,11 @@ export class Run {
         ? 'gem'
         : this.letter && !this.gotPiece && same(tile, this.letter)
           ? 'piece'
-          : null
+          : marker
+            ? 'marker'
+            : null
     if (!kind) return
-    this.contact = { kind, k, tile, velocity: this.velocity }
+    this.contact = { kind, k, tile, marker, velocity: this.velocity }
     this.notify('impact', this.contact)
   }
   step() {
@@ -126,20 +133,17 @@ export class Run {
     const hitTail = tile && this.body.slice(1, this.length - 1).some((p) => same(p, tile))
     this.turning = false
     if (this.evolution) {
-      if (!tile || hitTail) return this.end('lost')
+      if (!tile || hitTail) {
+        this.progress = 1
+        return this.end('lost', hitTail ? 'tail' : 'wall')
+      }
       if (this.hard.has(key(tile))) {
         this.evolution.damage(true)
-        if (this.ended) return
-        this.queue.length = 0
-        for (const delta of this.dirs === 4 ? [1, -1] : [1, -1, 2, -2]) {
-          const dir = wrap(this.dir + delta * this.body[0].s, this.dirs)
-          const exit = moved(this.body[0], dir, this.level, this.holes)
-          if (!this.hard.has(key(exit)) && !this.body.some((p) => same(p, exit))) {
-            this.turn(delta)
-            return
-          }
+        if (this.ended) {
+          this.progress = 0.28
+          return
         }
-        return this.end('lost')
+        return deflect(this, tile)
       }
     }
     if (!tile || hitTail || this.hard.has(key(tile))) {
@@ -201,12 +205,13 @@ export class Run {
         this.streak = 0
       }
     }
+    this.oldTail = this.body.length > this.length ? this.body.pop() : null
+    this.evolution?.refreshSites()
     if (this.progressUnits === this.total) {
       this.bonus = Math.ceil(this.time) * 10 + (this.evolution ? 0 : this.shields * 250)
       this.score += this.bonus
       return this.end('won')
     }
-    this.oldTail = this.body.length > this.length ? this.body.pop() : null
     this.next = moved(tile, this.dir, this.level, this.holes)
     if (this.queue.length) this.turn(this.queue.shift())
   }
@@ -232,10 +237,16 @@ export class Run {
     this.time = Math.max(0, this.time - dt)
     if (!this.time) return this.end('timeout')
     if (this.evolution) {
-      throttle = this.evolution.tick(dt, throttle)
-      const k = key(this.body[0])
-      if (this.slow.has(k)) throttle *= 0.5
-      if (this.pads.has(k)) throttle = Math.max(throttle, 8.59 / this.level.speed)
+      if (this.recovery > 0) {
+        // Keep steering responsive while boost and speed pads yield to the bounce.
+        this.recovery = Math.max(0, this.recovery - dt)
+        throttle = this.evolution.tick(dt, Math.min(throttle, 1, 1.6 / this.level.speed))
+      } else {
+        throttle = this.evolution.tick(dt, throttle)
+        const k = key(this.body[0])
+        if (this.slow.has(k)) throttle *= 0.5
+        if (this.pads.has(k)) throttle = Math.max(throttle, 8.59 / this.level.speed)
+      }
     }
     const boosted = Math.min(dt, this.boost)
     this.boost -= boosted

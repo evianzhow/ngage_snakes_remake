@@ -20,14 +20,16 @@ export function fragments() {
     spin = new T.Quaternion()
   function burst(object, { kind, tile, velocity }, forward) {
     const wall = kind === 'block' || kind === 'solid'
+    const snake = kind === 'snake'
     const side = tile.s
     object.updateWorldMatrix(true, true)
-    const shift = new T.Vector3(tile.dx || 0, 0, tile.dz || 0)
+    // The snake already lives in unwrapped world coordinates.
+    const shift = snake ? new T.Vector3() : new T.Vector3(tile.dx || 0, 0, tile.dz || 0)
     const origin = new T.Vector3().setFromMatrixPosition(object.matrixWorld)
     object.traverse((part) => {
       if (!part.isMesh) return
       const { attributes, index } = part.geometry
-      const count = index ? index.count : attributes.position.count
+      const count = Math.min(part.geometry.drawRange.count, index ? index.count : attributes.position.count)
       for (let i = 0; i < count; i += 3) {
         const id = (j) => (index ? index.getX(i + j) : i + j)
         // Leave the thin bevel strips out of the shatter burst.
@@ -45,12 +47,13 @@ export function fragments() {
         const color = attributes.color
           ? new T.Color().fromBufferAttribute(attributes.color, id(0))
           : part.material.color.clone()
-        const outward = center.clone().sub(origin)
+        const outward = snake ? new T.Vector3().randomDirection() : center.clone().sub(origin)
         outward.y = 0
         if (outward.lengthSq() < 0.0001) outward.set(Math.random() - 0.5, 0, Math.random() - 0.5)
         const v = outward.normalize().multiplyScalar((wall ? 2.5 : 1.75) + Math.random() * 1.6)
         v.addScaledVector(forward, 0.85 * velocity)
-        v.y = side * (1.5 + 3 * Math.random())
+        if (snake) v.multiplyScalar(1.65)
+        v.y = side * (1.5 + (snake ? 5 : 3) * Math.random())
         const axis = new T.Vector3().randomDirection()
         // Wide wall panels expose smaller pieces as the surface breaks.
         const size = wall ? 0.42 : 1
@@ -64,7 +67,7 @@ export function fragments() {
           axis,
           angular: 6 + 11 * Math.random(),
           age: 0,
-          life: (wall ? 0.52 : 0.35) + Math.random() * 0.18,
+          life: (snake ? 0.65 : wall ? 0.52 : 0.35) + Math.random() * 0.18,
         })
       }
     })

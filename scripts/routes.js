@@ -29,6 +29,8 @@ function plan(g, letters) {
         id = k + ',' + dir
       if (seen.has(id) || g.blocks.has(k) || occupied.get(k) > dirs.length + 1 || trail.includes(k))
         continue
+      // A covered ordered site is not collectible yet. Coast until the tail clears.
+      if (!targets.size) return [dir]
       seen.add(id)
       const path = dirs.concat(dir)
       const recent = trail.concat(k).slice(1 - g.length)

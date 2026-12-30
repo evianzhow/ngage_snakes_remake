@@ -1,5 +1,5 @@
 import './editor.css'
-import { maps } from '../maps/campaign.js'
+import { maps, presetFiles } from '../maps/campaign.js'
 import { rulesView, editRule } from './rules.js'
 import { course, validate } from '../maps/format.js'
 import { library, parse, serialize } from '../maps/library.js'
@@ -9,17 +9,18 @@ import { mountBoard } from './board.js'
 import { setup, editing, guidance, listView } from './views.js'
 
 const storage = () => library(window.localStorage)
-function download(map) {
-  const url = URL.createObjectURL(new Blob([serialize(map)], { type: 'application/json' }))
+function download(map, presetFile) {
+  const url = URL.createObjectURL(new Blob([serialize(map) + '\n'], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = map.name.replace(/[^a-z0-9_-]+/gi, '-') + '.json'
+  link.download = presetFile ?? map.name.replace(/[^a-z0-9_-]+/gi, '-') + '.json'
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export function createEditor(root, play, exit, graphics) {
   let draft,
+    presetFile,
     id,
     baseline,
     entries,
@@ -47,7 +48,7 @@ export function createEditor(root, play, exit, graphics) {
     let invalid = 0
     entries = []
     try {
-      if (originals) entries = maps.map((map) => ({ map }))
+      if (originals) entries = maps.map((map, i) => ({ map, file: presetFiles[i] }))
       else {
         const data = storage().list()
         entries = data.items
@@ -113,8 +114,9 @@ export function createEditor(root, play, exit, graphics) {
         : 'Drag to rotate. Tap a tile to place food.',
     )
   }
-  function open(map, savedId) {
+  function open(map, savedId, file) {
     draft = new Draft(map)
+    presetFile = file
     id = savedId
     baseline = id ? JSON.stringify(draft.map) : ''
     brush = '*'
@@ -181,7 +183,7 @@ export function createEditor(root, play, exit, graphics) {
     try {
       if (file.size > 1048576) throw Error('Choose a map file under 1 MB.')
       const map = parse(await file.text())
-      if (e.target.isConnected) open(map)
+      if (e.target.isConnected) open(map, undefined, presetFiles.find((name) => name === file.name))
     } catch (error) {
       status(error.message, true)
     }
@@ -231,7 +233,7 @@ export function createEditor(root, play, exit, graphics) {
             status(error.message, true)
           }
         }
-        if (cmd === 'edit' || cmd === 'copy') open(parse(serialize(entry.map)), entry.id)
+        if (cmd === 'edit' || cmd === 'copy') open(parse(serialize(entry.map)), entry.id, entry.file)
         if (cmd === 'delete' && confirm('Delete “' + entry.map.name + '” from this browser?')) {
           storage().remove(entry.id)
           list()
@@ -240,7 +242,7 @@ export function createEditor(root, play, exit, graphics) {
       }
       if (!draft) return
       if (cmd === 'test') return launch(draft.map)
-      if (cmd === 'export') return download(draft.map)
+      if (cmd === 'export') return download(draft.map, presetFile)
       if (cmd === 'save') {
         id = storage().save(draft.map, id)
         baseline = JSON.stringify(draft.map)

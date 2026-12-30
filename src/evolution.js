@@ -1,4 +1,4 @@
-import { point } from './maps/grid.js'
+import { key, point } from './maps/grid.js'
 // Mutable rules for one player. Map geometry and the source atlas stay immutable.
 export class Evolution {
   constructor(run) {
@@ -6,6 +6,7 @@ export class Evolution {
     this.rules = run.map.rules
     this.sites = [...run.gems]
     this.cooldowns = new Map()
+    this.collected = new Set()
     this.greens = 0
     this.units = 0
     this.multiplier = 1
@@ -48,12 +49,17 @@ export class Evolution {
     return angle
   }
   refreshSites() {
-    const { serial } = this.rules
-    const active = this.run.gems
+    const { serial, respawn } = this.rules
+    const { gems: active, body, oldTail } = this.run
+    const covered = new Set(body.map(key))
+    if (oldTail) covered.add(key(oldTail))
+    const offer = (k) => {
+      if (!covered.has(k) && !this.collected.has(k) && !this.cooldowns.has(k)) active.add(k)
+    }
     active.clear()
-    if (serial) active.add(this.sites[this.greens % serial])
+    if (serial && (respawn || this.greens < serial)) offer(this.sites[this.greens % serial])
     if (this.greens >= serial)
-      for (const k of this.sites.slice(serial)) if (!this.cooldowns.has(k)) active.add(k)
+      for (let i = serial; i < this.sites.length; i++) offer(this.sites[i])
   }
   tick(dt, throttle) {
     for (const [k, remaining] of this.cooldowns) {
@@ -143,7 +149,8 @@ export class Evolution {
       tile.swell = true
       g.length++
       g.award(5 * this.multiplier)
-      if (this.sites.indexOf(k) >= this.rules.serial) this.cooldowns.set(k, this.rules.respawn)
+      if (!this.rules.respawn) this.collected.add(k)
+      else if (this.sites.indexOf(k) >= this.rules.serial) this.cooldowns.set(k, this.rules.respawn)
       this.refreshSites()
       this.light()
       g.notify('gem', k)
@@ -152,10 +159,14 @@ export class Evolution {
   }
   damage(solid) {
     const g = this.run
+    const cost = solid ? 3 : 2
     this.energy = Math.max(0, this.energy - (solid ? 45 : 25))
-    g.length = Math.max(2, g.length - (solid ? 3 : 2))
+    // Cubes are fatal only at minimum length, even with a depleted gauge.
+    if (g.length <= 2 || (!solid && !this.energy)) return g.end('lost', 'wall')
+    g.length = Math.max(2, g.length - cost)
     g.body.splice(g.length)
-    if (!this.energy) return g.end('lost')
+    g.oldTail = null
+    this.refreshSites()
     g.notify(solid ? 'solid' : 'damage')
   }
 }

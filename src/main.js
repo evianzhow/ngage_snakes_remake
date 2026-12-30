@@ -129,7 +129,7 @@ function show(next) {
   if (mode === 'credits') main.innerHTML = creditsScreen()
   if (mode === 'scores') main.innerHTML = scoresScreen(records)
   if (mode === 'levels') main.innerHTML = selectScreen(records, collected)
-  if (game) $('#overlay').innerHTML = mode === 'play' ? '' : overlay(mode, game)
+  if (game) $('#overlay').innerHTML = mode === 'play' || mode === 'dying' ? '' : overlay(mode, game)
   if (mode === 'settings') configure()
   toolbar()
 }
@@ -153,7 +153,7 @@ function leave(next) {
 function event(kind, k) {
   if (kind === 'impact') {
     arena.fracture(k)
-    sound(k.kind === 'block' ? 'damage' : k.kind, game.streak + 1)
+    sound(k.kind === 'block' ? 'damage' : k.kind === 'marker' ? 'gem' : k.kind, game.streak + 1)
     return
   }
   if (kind === 'award') {
@@ -171,7 +171,7 @@ function event(kind, k) {
         localStorage.setItem('snakes-solo-letters', String(collected))
       } catch {}
     }
-    show(kind)
+    show(kind === 'won' ? 'won' : 'dying')
     return
   }
   if (['damage', 'wall', 'tail', 'solid'].includes(kind)) {
@@ -275,7 +275,7 @@ function act(id) {
   if (id === 'scores' || id === 'levels' || id === 'help' || id === 'credits') leave(id)
   if (/^level\d+$/.test(id)) {
     const i = +id.slice(5)
-    if (maps[i] && (!i || records[i - 1])) begin(i)
+    if (maps[i]) begin(i)
   }
   if (id === 'start') begin(0)
   if (id === 'retry' && (game.custom || game.lives))
@@ -307,6 +307,7 @@ document.addEventListener('pointerdown', (e) => {
   else if (b.closest('.touch')) act(b.dataset.do)
 })
 window.addEventListener('keydown', (e) => {
+  if (mode === 'dying') return
   if (mode === 'creator') return creator.keydown(e)
   if (e.ctrlKey || e.metaKey || e.altKey) return
   const c = codeFor(e)
@@ -369,7 +370,8 @@ window.addEventListener('keydown', (e) => {
     const inc =
       (c === 'ArrowUp' || c === 'ArrowLeft' ? -1 : 1) *
       (mode === 'levels' && ['ArrowUp', 'ArrowDown'].includes(c) && innerWidth > 700 ? 2 : 1)
-    items[((index < 0 ? 0 : index) + inc + items.length) % items.length].focus()
+    const next = index < 0 ? (inc > 0 ? 0 : items.length - 1) : (index + inc + items.length) % items.length
+    items[next]?.focus()
   }
 })
 window.addEventListener('keyup', (e) => pressed.delete(codeFor(e)))
@@ -408,7 +410,7 @@ function refresh() {
   const fraction = g.time / g.level.time
   $('.clock').style.setProperty('--remaining', Math.ceil(fraction * 8) * 45 + 'deg')
   $('.clock').classList.toggle('danger', g.time <= 10)
-  document.body.classList.toggle('warning', g.time <= 10 && Math.floor(g.time * 3) % 2 === 0)
+  document.body.classList.toggle('warning', mode === 'play' && g.time <= 10 && Math.floor(g.time * 3) % 2 === 0)
   const remaining = 100 * (1 - g.progressUnits / g.total)
   $('#fill').style.width = remaining + '%'
   $('#evolve').setAttribute('aria-valuenow', Math.ceil(remaining))
@@ -448,6 +450,8 @@ function frame(ms) {
     noticeTime -= dt
     game.update(dt, speed)
     elapsed += dt
+  } else if (mode === 'dying' || mode === 'won') {
+    elapsed += dt
   }
   music(mode === 'play')
   if (ms + 0.1 < nextPaint) return
@@ -458,6 +462,7 @@ function frame(ms) {
   if (game) {
     if (previewLeft > 0) arena.preview(renderer, ratio, 1 - previewLeft / previewDuration)
     else arena.draw(renderer, elapsed, ratio)
+    if (mode === 'dying' && arena.deathFinished) show(game.ended)
     refresh()
   }
   elapsed = 0

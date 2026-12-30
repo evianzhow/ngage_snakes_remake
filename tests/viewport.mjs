@@ -56,6 +56,8 @@ try {
   assert.match(await credits.innerText(), /Achraf Rad/)
   assert.equal(await credits.locator('a').count(), 2)
   await p.keyboard.press('ArrowDown')
+  assert.match(await p.locator(':focus').getAttribute('href'), /Manual/)
+  await p.keyboard.press('ArrowDown')
   assert.equal(await p.locator(':focus').getAttribute('href'), 'https://raddev.itch.io/n-snakes')
   await p.keyboard.press('Escape')
   await snap('portrait', 375, 667)

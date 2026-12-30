@@ -105,9 +105,6 @@ try {
   await start('retry')
   await replay(0, turn, tick, read)
   await tap('menu')
-  await p.evaluate(() =>
-    localStorage.setItem('snakes-solo-scores', JSON.stringify([10, 20, 30, 40, 50, 60])),
-  )
   await p.reload()
   await p.waitForSelector('.menu', { state: 'attached' })
   await tap('levels')

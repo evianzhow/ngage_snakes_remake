@@ -53,7 +53,7 @@ export function rulesView(draft) {
     '<h3>Energy-Ups</h3>',
     field('serial', 'Ordered sites', rules.serial),
     field('respawn', 'Respawn (s)', rules.respawn),
-    '<p>Set 0 for simultaneous sites. Otherwise cycle through the first N in order. Other sites open after one cycle.</p>',
+    '<p>Ordered sites appear one at a time, then the rest open together. Set Respawn to 0 for single-use sites. With respawns enabled, ordered sites cycle and the rest use the delay.</p>',
     sites.length
       ? select(
           'siteIndex',

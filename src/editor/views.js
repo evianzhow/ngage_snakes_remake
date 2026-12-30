@@ -105,8 +105,8 @@ const brushes = ['*', '#', 'x', 'O', '>', 'L', 'S', '.']
 export const guidance = {
   tint: 'Paint the top floor color. Speed tiles and paths take priority.',
   '*': 'Place a green Energy-Up.',
-  '#': 'Solid wall. Greater impact damage.',
-  x: 'Breakable wall. Shatters on impact.',
+  '#': 'Impenetrable cube. Costs up to three segments. Fatal at minimum length.',
+  x: 'Breakable pyramid. Shatters on impact and costs two segments.',
   O: 'Holes connect both faces. Erase to close.',
   '>': 'Fast tile. Can share an Energy-Up.',
   L: 'Place a bonus letter.',
@@ -139,7 +139,7 @@ export function editing(map) {
             (
               code,
             ) => `<button data-brush="${code}" title="${guidance[code]}" ${map.faces.length === 1 && code === 'O' ? 'disabled' : ''}>
-          ${brushes.includes(code) ? swatch(code) : '<b>' + { '<': '−', A: '★', B: '♦', path: '▪▪▪' }[code] + '</b>'}${map.version === 2 ? { '*': 'Energy-Up', '>': 'Fast', path: 'Path' }[code] || tiles[code] : tiles[code]}</button>`,
+          ${brushes.includes(code) ? swatch(code) : '<b>' + { '<': '−', A: '★', B: '♦', path: '▪▪▪' }[code] + '</b>'}${map.version === 2 ? { '*': 'Energy-Up', '#': 'Solid', x: 'Breakable', '>': 'Fast', path: 'Path' }[code] || tiles[code] : tiles[code]}</button>`,
           )
           .join('')}</div>
         ${map.version === 2 ? '<details class="course-rules"><summary>Course rules &amp; paths</summary><div id="course-rules"></div></details>' : ''}

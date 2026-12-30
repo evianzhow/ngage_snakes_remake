@@ -7,7 +7,7 @@ export function serialize(map) {
   if (version === 2) {
     const { topology, colors, sites, paths, rules, hint } = map
     const { serial, respawn, cycle, target, finish, word } = rules
-    return JSON.stringify(
+    const json = JSON.stringify(
       {
         version,
         name,
@@ -25,6 +25,11 @@ export function serialize(map) {
       },
       null,
       2,
+    )
+    // Keep each [x, y] or [x, y, face] on one line for reviewable map diffs.
+    return json.replace(
+      /\[\n\s*(\d+),\n\s*(\d+)(?:,\n\s*(\d+))?\n\s*\]/g,
+      (_, x, y, face) => (face === undefined ? `[${x}, ${y}]` : `[${x}, ${y}, ${face}]`),
     )
   }
   return JSON.stringify({ version, name, grid, size, speed, time, faces }, null, 2)

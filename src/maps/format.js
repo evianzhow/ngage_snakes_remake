@@ -138,7 +138,7 @@ function layers(map, playable) {
     !int(rules.target, 1, 9999) ||
     !int(rules.finish, 0, 100) ||
     !int(rules.serial, 0, sites.length) ||
-    !int(rules.respawn, 1, 600) ||
+    !int(rules.respawn, 0, 600) ||
     typeof rules.cycle !== 'boolean' ||
     !['NGAGE', 'SNAKES'].includes(rules.word)
   )
@@ -174,17 +174,18 @@ function layers(map, playable) {
       seen.add(gate)
       gate = parent.requires
     }
-    if (!int(gate, 0, 9999) || (playable && gate && !sites.length))
+    const unreachable = !sites.length || (!rules.respawn && gate > sites.length)
+    if (!int(gate, 0, 9999) || (playable && gate && unreachable))
       throw Error('Check the green pickup requirement.')
   }
   if (playable && !sites.length && !paths.length) throw Error('Add an Energy-Up or a path to play.')
   if (
     playable &&
-    !sites.length &&
-    !rules.cycle &&
-    paths.reduce((n, p) => n + p.cells.length - 1 + rules.finish, 0) < rules.target
+    (!sites.length || !rules.respawn) &&
+    (!paths.length || !rules.cycle) &&
+    paths.reduce((n, p) => n + p.cells.length - 1 + rules.finish, sites.length) < rules.target
   )
-    throw Error('Target exceeds available path progress.')
+    throw Error('Target exceeds available pickup and path progress.')
 }
 
 // Reject corrupt or unsupported documents before creating any meshes. Drafts

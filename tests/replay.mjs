@@ -29,6 +29,6 @@ export async function replay(index, turn, tick, read) {
   await tick(frames, ms)
   assert.equal(game.ended, 'won')
   assert.equal(await read('#score'), String(game.score).padStart(6, '0'))
-  assert.equal(await read('h2'), 'Level Complete')
+  assert.equal(await read('h2'), 'Map clear')
   console.log(game.level.name, 'cleared', game.score)
 }

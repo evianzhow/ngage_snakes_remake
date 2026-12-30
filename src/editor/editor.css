@@ -3,11 +3,12 @@
   display: none;
 }
 .maker {
-  --line: #34496c;
-  --muted: #aabedc;
+  --ice: #a8efff;
+  --line: #49399b;
+  --muted: #c1bbed;
   height: 100%;
-  background: #070d1d;
-  color: #eff7ff;
+  background: #040315;
+  color: #ffffff;
   padding: max(12px, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right))
     max(12px, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left));
   font-size: 15px;
@@ -41,7 +42,7 @@
   transform: skew(-10deg);
 }
 .maker em {
-  color: var(--ice);
+  color: inherit;
   font-style: normal;
 }
 .maker h3 {
@@ -52,8 +53,8 @@
 .maker input {
   min-height: 40px;
   border: 1px solid var(--line);
-  color: #e9f4ff;
-  background: #101e39;
+  color: #e4e1ff;
+  background: #16096b;
   padding: 0 14px;
   gap: 8px;
   font: 700 12px var(--display);
@@ -80,19 +81,20 @@
 .maker button:enabled:hover,
 .maker button[aria-pressed='true'],
 .maker input:focus {
-  background: #0b3445;
+  background: #4030ba;
   color: var(--ice);
   border-color: var(--ice);
   outline: none;
 }
 .maker button.accent {
-  background: #33ecde;
-  color: #041528;
-  border-color: #85fff6;
+  box-shadow: inset 0 1px white, inset 0 -1px white;
+  background: #3925c6;
+  color: #ffffff;
+  border-color: #b9b4ff;
 }
 .maker button.accent:hover {
-  background: #86fff6;
-  color: #021025;
+  background: #5033dd;
+  color: #ffffff;
 }
 .maker button:disabled {
   opacity: 0.38;
@@ -111,7 +113,7 @@
   display: block;
   width: 100%;
   min-width: 0;
-  background: #060c1c;
+  background: #070321;
   font:
     600 16px 'Space Grotesk',
     sans-serif;
@@ -131,6 +133,7 @@
   color: #ff9da9;
 }
 .maker.setup {
+  background: linear-gradient(#000d, #000e), black url('../wordmark.svg') center / var(--tile-width) auto repeat;
   display: flex;
   overflow: auto;
   touch-action: pan-y;
@@ -147,7 +150,7 @@
 }
 .maker form {
   padding: clamp(16px, 2.3vw, 34px);
-  background: #0c162c;
+  background: #0d0636;
   border: 1px solid var(--line);
   align-self: start;
 }
@@ -213,7 +216,7 @@
 .maker .map-item {
   gap: 6px;
   padding: 13px 0;
-  border-bottom: 1px solid #263a5a;
+  border-bottom: 1px solid #342866;
 }
 .maker .map-item > svg {
   flex: none;
@@ -309,9 +312,9 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #253756;
-  background-color: #050b1c;
-  background-image: radial-gradient(#1a2c48 1px, transparent 1px);
+  border: 1px solid #37287e;
+  background-color: #060319;
+  background-image: radial-gradient(#28195e 1px, transparent 1px);
   background-size: 20px 20px;
 }
 .maker .viewport[data-face='bottom'] {
@@ -342,7 +345,7 @@
   font: 700 11px var(--mono);
   text-transform: uppercase;
   color: var(--ice);
-  background: #03091fe8;
+  background: #0b0437eb;
   padding: 4px 8px;
 }
 .maker .drag-tools {
@@ -631,9 +634,9 @@
   margin-top: 12px;
 }
 .maker select {
-  background: #111732;
+  background: #180a59;
   color: white;
-  border: 1px solid #53588c;
+  border: 1px solid #5648b0;
   border-radius: 4px;
   padding: 7px;
   max-width: 100%;
@@ -645,20 +648,22 @@
 .maker aside:has(.course-rules) .palette button {
   height: 60px;
   padding: 0;
-  font-size: 10px;
+  font-size: clamp(8px, 1vw, 10px);
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 .maker .palette b {
   font-size: 22px;
-  color: #99bbff;
+  color: #b5b1ff;
 }
 .course-rules {
   margin: 12px 0;
-  color: #d6defb;
+  color: #e1ddff;
   font-size: 13px;
 }
 .course-rules summary {
   cursor: pointer;
-  color: #75f5e2;
+  color: #c0bdff;
   font-size: 15px;
   padding: 8px 0;
 }
@@ -687,12 +692,12 @@
 #course-rules p {
   overflow-wrap: anywhere;
   line-height: 1.45;
-  color: #afbce0;
+  color: #c4beec;
 }
 .maker.editing [role='status'] {
   position: sticky;
   bottom: 0;
-  background: #090d23;
+  background: #0e0534;
   padding: 6px;
 }
 @media (max-aspect-ratio: 1/1) {

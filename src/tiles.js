@@ -28,24 +28,21 @@ export function tileModels(hex) {
     flatTile(hex, 0.425, 0.49),
     new T.MeshBasicMaterial({ color: 0xe1beff, side: T.DoubleSide }),
   )
-  const soft = new T.Mesh(prism(0.93, 0.5), basic(0x770077))
-  const solid = new T.Mesh(prism(0.97, 0.84), basic(0x990099))
-  const cap = new T.Mesh(prism(0.97, 0.06), basic(0xdd00dd))
-  cap.position.y = 0.42
-  solid.add(cap)
-  const peak = new T.Mesh(
-    new T.ConeGeometry(
-      hex ? 0.54 : 0.65,
-      0.44,
-      hex ? 6 : 4,
-      1,
-      false,
-      hex ? Math.PI / 6 : Math.PI / 4,
-    ),
-    basic(0xbb00bb),
-  )
-  peak.position.y = 0.47
-  soft.add(peak)
+  // Flat-shaded violet pyramids and magenta cubes on both grid types.
+  function wall(shape, base) {
+    const geometry = shape.toNonIndexed()
+    geometry.computeVertexNormals()
+    const normals = geometry.attributes.normal
+    const colors = []
+    for (let i = 0; i < normals.count; i++) {
+      const light = 0.65 + 0.55 * normals.getY(i) + 0.24 * normals.getX(i) - 0.16 * normals.getZ(i)
+      new T.Color(base).multiplyScalar(Math.max(0.2, light)).toArray(colors, i * 3)
+    }
+    geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+    return new T.Mesh(geometry, new T.MeshBasicMaterial({ vertexColors: true }))
+  }
+  const soft = wall(new T.ConeGeometry(hex ? 0.57 : 0.66, 0.72, 4, 1, false, Math.PI / 4), 0x861297)
+  const solid = wall(new T.BoxGeometry(0.9, 0.9, 0.9), 0xd300ad)
 
   // Raised chevrons identify boost pads even under a diamond.
   const pad = new T.Group()
