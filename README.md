@@ -26,7 +26,7 @@ For offline play, run `npm run build` and open `Snake-3D-Remake.html` in your br
 
 | Initial · Square | Hex Run · Hex |
 | --- | --- |
-| ![A red snake approaches the Energy Max star](docs/screenshots/initial.png) | ![A blue Power Path through a repeating hex field](docs/screenshots/hex-run.png) |
+| ![The red snake approaches the silver Energy Max star on Initial’s square grid](docs/screenshots/initial.png) | ![White markers shatter as the snake follows a blue Power Path between violet pyramids on Hex Run](docs/screenshots/hex-run.png) |
 
 Follow green Energy-Ups to recharge and grow. Each campaign site supplies one pickup. Ordered sites light up in sequence and wait for the tail to move clear. Enter a blue Power Path at either end. Its floating squares shatter on contact. Follow the route through the last tile to raise the multiplier. Leaving early resets the multiplier. A high score alone cannot clear the stage.
 
@@ -50,7 +50,7 @@ Steering and speed changes take effect only after the countdown. A standard turn
 
 ## Map Creator
 
-![Map Creator showing Hex Run, the top and underside selectors, and the 3D tile palette](docs/screenshots/map-creator.png)
+![Map Creator with a tilted view of Hex Run, its Power Paths and walls, and the tile palette on the right](docs/screenshots/map-creator.png)
 
 Choose **Map Creator** to start a square or hex map, or copy a campaign course. Drag horizontally to orbit and vertically to flip the board. Click or tap to place a tile. **Paint** lets you draw an entire path in one undoable stroke. Expand **Course rules & paths** to edit the edge mode, pickup order, unlock gates, speed and Evolve target.
 
@@ -107,7 +107,7 @@ For bug reports, include the course or exported map, browser, input method, and 
 
 Open **Credits** on the main menu to see the games that inspired this project.
 
-![In-game credits with links to the original manual and the N-Snakes project](docs/screenshots/credits.png)
+![Credits for the original N-Gage game by IOMO and Nokia, Achraf Rad’s N-Snakes remake and the browser edition](docs/screenshots/credits.png)
 
 - **[Snakes for Nokia N-Gage (2005)](https://allaboutsymbian.com/images/ngage/manuals/User%20Manual%20snakes%20DLC.pdf)** was developed by **IOMO**, produced by **J. Dan Scott**, and published by **Nokia**. Its two-sided courses, low chase camera, and angular snake inspired this browser game. The original manual lists the full team on page 8.
 - **[N-Snakes](https://raddev.itch.io/n-snakes)** is an earlier remake for Windows and Android by **[Achraf Rad](https://raddev.itch.io/)**, who publishes as **Saturn Games / Rad Games**. The contrast between its bright pickups and darker tiles influenced our palette.
