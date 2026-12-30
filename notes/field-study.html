@@ -29,9 +29,9 @@ output{margin-left:auto;font:14px monospace}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:5px}
 @media(max-width:660px){aside,.faces{grid-template-columns:1fr}article{padding:14px}output{margin-left:0}.figure{overflow:auto}.figure svg{min-width:570px}}
 </style>
-<div class="tag">Play study &nbsp; / &nbsp; 01</div>
+<div class="tag">Snakes &nbsp; / &nbsp; Gameplay study</div>
 <h1>Reading a moving grid</h1>
-<p>I ran the archived 2005 <i>Snakes</i> build on an emulated Nokia N-Gage in EKA2L1. I made several runs on the opening board, “Initial”. I reached the time limit and the high-score screen with 200 points. My direct observations cover the first level only.</p>
+<p>Two EKA2L1 sessions and a separate playthrough of the 2005 N-Gage game supplied the observations behind these twelve courses. The local sessions reached Levels 4 and 8. The other recording stops at a pause early in Level 12. The opening sketch below shows Initial. <a href="#courses">Jump to the interactive routes</a> to explore the remake.</p>
 <div class="figure">
 <svg viewBox="0 0 880 420" role="img" aria-label="Partial survey of Initial. The first lane crosses a star. A green pickup and purple walled pocket were visible on the left. The tail reappeared ahead on a straight run.">
 <defs>
@@ -61,12 +61,12 @@ output{margin-left:auto;font:14px monospace}
 </g>
 <g font-family="system-ui" font-size="17" fill="#f0f5ff">
 <text x="466" y="55" font-weight="bold">A   /   Wraparound</text>
-<text x="466" y="81" fill="#b2c5e2">My own tail came into view ahead.</text>
+<text x="466" y="81" fill="#b2c5e2">The tail came into view ahead.</text>
 <text x="466" y="137" font-weight="bold">B   /   Green pickup</text>
 <text x="466" y="163" fill="#b2c5e2">Offset a few lanes to the left.</text>
 <text x="466" y="217" font-weight="bold">C   /   Letter pocket</text>
 <text x="466" y="243" fill="#b2c5e2">Purple walls framed the N.</text>
-<text x="466" y="269" fill="#b2c5e2">I saw it from more than one heading.</text>
+<text x="466" y="269" fill="#b2c5e2">Visible from more than one heading.</text>
 <text x="466" y="324" font-weight="bold">D   /   First star</text>
 <text x="466" y="350" fill="#b2c5e2">Directly ahead. The score rose to 200</text>
 <text x="466" y="375" fill="#b2c5e2">and the energy indicator filled.</text>
@@ -82,7 +82,13 @@ output{margin-left:auto;font:14px monospace}
 <article><h3>One readable silhouette</h3><p>The red head had a pointed tip and broader shoulders. Pale seams divided a narrow connected body into links. Viewed from the side, the end narrowed sharply. Its outline made a returning tail easy to distinguish from food.</p></article>
 <article><h3>Keep the center clear</h3><p>The score, multiplier and blue objective bar stayed above the route. The clock and energy indicators occupied the lower corners. During turns the board rotated underneath that fixed information.</p></article>
 </aside>
-<p>The <a href="https://www.allaboutsymbian.com/reviews/item/Snakes.php">2005 All About Symbian review</a> describes the later G, A, G and E pieces. <a href="https://www.gamespot.com/reviews/snakes-review/1900-6117072/">GameSpot</a> associates the word with increased scoring multipliers. The <a href="https://www.allaboutngage.com/reviews/item/Snakes1.php">later handset review</a> describes dropping through openings. I did not directly verify the completed word bonus or the later levels.</p>
+</section>
+<section>
+<div class="tag">Recorded play &nbsp; / &nbsp; 176 × 208</div>
+<h2>What changes between passes?</h2>
+<p>On Triple Path, five attempts across the three recordings followed the same seven pickup sites. On Branches the order varied, and multiple greens appeared together. On Paired, a player collected the same green twice, 16 seconds apart. The remake models ordered and simultaneous openings but makes each campaign pickup single-use.</p>
+<p>On Straight Lines a run timed out at 4,200 points and ×6. Watch the blue strip to judge progress. On Pickup Path the endpoint took the remaining 53 of 91 blue pixels in one step. The remake approximates this with a large completion bonus.</p>
+<p>On Initial, straight runs measured 2.51 cells per second locally and 3.40 in the separate recording. The remake uses the local measurements through Level 8. <a href="https://github.com/evianzhow/ngage_snakes_remake/blob/main/docs/research/README.md">Read the measurement tables and recording notes</a>.</p>
 </section>
 <section>
 <div class="tag">Snakes 3D Remake &nbsp; / &nbsp; Silhouette</div>
@@ -106,8 +112,8 @@ output{margin-left:auto;font:14px monospace}
 </section>
 <section>
 <div class="tag">Snakes 3D Remake &nbsp; / &nbsp; Interactive atlas</div>
-<h2>Explore the twelve reconstructed fields</h2>
-<p>Each field repeats at its edges. The cyan line shows one simulated solution at cruising speed. Use the slider to trace it. All pickup sites and paths are shown together here. In play they activate in stages. Double Diamond is largely speculative.</p>
+<h2 id="courses">Explore the twelve reconstructed fields</h2>
+<p>The cyan line traces a simulated solution for this remake. Gaps at the edges show where the route wraps. Choose Explore and drag the slider to reveal nearby tiles. Full map combines all stages of path activation. Green sites take precedence where they overlap blue paths. Only the opening of Double Diamond appears in the footage.</p>
 <div class="controls"><select aria-label="Course" id="level"></select><button id="survey">Explore</button><button id="all">Full map</button><output id="status"></output></div>
 <input type="range" value="0" min="0" id="step" aria-label="Exploration step">
 <svg id="topFace" style="max-width:740px;margin:auto"></svg>
@@ -157,7 +163,7 @@ function render(){
    if(side===s)svg+=cell(x,y,.4,'white')
    $(s===1?'topFace':'bottom').innerHTML=svg
  }
- $('details').textContent=board.hint+'  '+board.count+' interior holes. '+board.walls+' wall cells across playable faces.'
+ $('details').textContent=board.hint+'  '+board.width+' × '+board.width+' · '+board.time+' s · '+board.target+' Evolve units · '+board.sites+(board.sites===1?' green site · ':' green sites · ')+board.paths+(board.paths===1?' path · ':' paths · ')+board.walls+' wall cells.'
 }
 function load(){step.max=data[+$('level').value].path.length-1;step.value=step.max;showAll=true;render()}
 $('level').onchange=load

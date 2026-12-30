@@ -1,13 +1,13 @@
 # Snakes 3D Remake
 
-Empty the blue Evolve Bar before time runs out. **Snakes 3D Remake** is a single-player Three.js game inspired by *Snakes* on the Nokia N-Gage. This branch reconstructs twelve square and hex stages from the SnakesLab playback study. It includes a 3D editor for correcting layouts and building new ones.
+Empty the blue Evolve Bar before time runs out. **Snakes 3D Remake** is a single-player Three.js game inspired by *Snakes* on the Nokia N-Gage. All twelve stages are open from the start. The first six use square tiles and the next six use hexagons. It includes a 3D editor for correcting layouts and building new ones.
 
 <picture>
   <source media="(max-width: 480px)" srcset="docs/screenshots/main-menu-portrait.png">
   <img src="docs/screenshots/main-menu.png" alt="Snakes 3D Remake main menu with a red wordmark and six indigo menu ribbons">
 </picture>
 
-[**Published main branch**](https://evianzhow.github.io/ngage_snakes_remake/) · [Quick start](#quick-start) · [Controls](#controls) · [Map Creator](#map-creator) · [Player guide](docs/player-guide.md) · [Development](#development) · [Credits](#credits)
+[**Play online**](https://evianzhow.github.io/ngage_snakes_remake/) · [Quick start](#quick-start) · [Controls](#controls) · [Map Creator](#map-creator) · [Player guide](docs/player-guide.md) · [Original-game study](docs/research/README.md) · [Development](#development) · [Credits](#credits)
 
 ## Quick start
 
@@ -18,7 +18,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL Vite prints, usually [http://localhost:5173](http://localhost:5173). Choose **Start game** to begin Initial or **Level select** to replay an unlocked course and view high scores. The game runs without an emulator, ROM, or account.
+Open the local URL Vite prints, usually [http://localhost:5173](http://localhost:5173). Choose **Start game** to begin Initial or **Level select** to jump straight to any of the twelve stages and view high scores. The game runs without an emulator, ROM, or account.
 
 For offline play, run `npm run build` and open `Snake-3D-Remake.html` in your browser.
 
@@ -28,9 +28,9 @@ For offline play, run `npm run build` and open `Snake-3D-Remake.html` in your br
 | --- | --- |
 | ![A red snake approaches the Energy Max star](docs/screenshots/initial.png) | ![A blue Power Path through a repeating hex field](docs/screenshots/hex-run.png) |
 
-Follow green Energy-Ups to recharge and grow. Some appear in a fixed order. Others return independently. Enter a blue Power Path at either end and stay on it through the last tile to raise the multiplier. Leaving early resets the multiplier. A high score alone cannot clear the stage.
+Follow green Energy-Ups to recharge and grow. Each campaign site supplies one pickup. Ordered sites light up in sequence and wait for the tail to move clear. Enter a blue Power Path at either end. Its floating squares shatter on contact. Follow the route through the last tile to raise the multiplier. Leaving early resets the multiplier. A high score alone cannot clear the stage.
 
-The clock is at lower left. Energy and boost share the lower-right gauge. Peaked magenta walls shatter, and solid walls deflect the head at a higher energy cost. Avoid your tail. Completing a stage unlocks the next one. Your best times are reflected in the time bonus.
+The clock is at lower left. Energy and boost share the lower-right gauge. Violet pyramids shatter. Magenta cubes deflect the snake toward open space and cost up to three segments. Either wall is fatal at the two-segment minimum. A pyramid can also drain the last of your energy. Avoid your tail. Finishing quickly earns a time bonus.
 
 Campaign fields repeat on the same face. In custom courses, a black hole flips the board under you. Bordered courses also flip at the rim.
 
@@ -46,7 +46,7 @@ Steer relative to the snake’s head. You can queue two turns ahead.
 | Pause / resume | Space, P, or Esc | Tap pause, then resume |
 | Skip the course preview | Enter | Tap the board |
 
-A standard turn is 90° on squares and 60° on hexes. Sharp turns are 120°. Use **Options** on the home screen or the gear on pause to remap keys or enable hints. The [player guide](docs/player-guide.md) covers scoring, momentum, and all twelve courses.
+Steering and speed changes take effect only after the countdown. A standard turn is 90° on squares and 60° on hexes. Sharp turns are 120°. Use **Options** on the home screen or the gear on pause to remap keys or enable hints. The [player guide](docs/player-guide.md) covers scoring, momentum, and all twelve courses.
 
 ## Map Creator
 
@@ -58,7 +58,7 @@ Try **Import** with [Center-drop.json](Center-drop.json). Choose **Play** and go
 
 **Save** keeps a draft in this browser. **Export** writes a JSON file you can share or back up. Custom runs leave campaign scores and letters untouched.
 
-[Editor controls](docs/player-guide.md#map-creator) · [Map format and validation](MAPS.md) · [Campaign maps](src/maps/campaign.json)
+[Editor controls](docs/player-guide.md#map-creator) · [Map format and validation](MAPS.md) · [Campaign maps](src/maps/campaign/)
 
 ## Development
 
@@ -92,7 +92,14 @@ Run one suite with `node tests/creator.mjs`, `node tests/viewport.mjs`, `node te
 
 ### Contributing
 
-For gameplay or editor changes, include a regression test and run the relevant browser suite. If you change a campaign layout, run `npm test` and `npm run build`. The atlas and tests [search for playable routes](scripts/routes.js). The game reads the map itself.
+Each stage has a standalone JSON file in [src/maps/campaign](src/maps/campaign/). To propose a playability fix for one stage, such as [First Steps](src/maps/campaign/02-first-steps.json), follow these steps.
+
+1. Choose **Map Creator → Campaign → Copy** for that level, or import its JSON directly.
+2. Edit and **Play** the map. Try both a clean route and a recovery after a missed turn.
+3. **Export** the result and replace the matching numbered JSON file. Keep the filename and its position in the campaign list to preserve score slots. The normal build reads the preset directly.
+4. Run `npm test` and `npm run build`. In your pull request, describe the problem, the route you tried and how much time remained. Include the changed preset and any relevant test or documentation updates.
+
+For gameplay or editor changes, include a regression test and run the relevant browser suite. The field study and tests [search for playable routes](scripts/routes.js) from the current presets. If a change corrects the reconstruction, cite the recording, timestamp and landmark when possible. Balance changes are welcome too.
 
 For bug reports, include the course or exported map, browser, input method, and steps to reproduce the issue.
 
@@ -108,10 +115,12 @@ Open **Credits** on the main menu to see the games that inspired this project.
 
 ## Field observations
 
-The [reconstruction notes](docs/solo.md) cover the source atlas, stage settings, evidence and open questions. The layouts are working models. Double Diamond is mostly inferred, and the bonus layout and scoring coefficients are provisional. The editor exposes those assumptions for playtesting. Open `Field-study.html` after building to trace simulated solutions.
+The [original-game study](docs/research/README.md) compares two EKA2L1 sessions with a separate playthrough. It includes timestamped pickup and route evidence, movement speeds and countdown measurements. On Triple Path the same first seven green sites recurred across attempts. On Branches the players collected greens in different orders. These observations informed the editor's ordered and simultaneous pickup settings.
 
-The painting and geometry use browser-native assets. Flat shaded red links, black seams, magenta structures, a wireframe intro and a low chase camera follow the recorded screen layout. Rendering is capped at 30 FPS while movement and input use the browser animation clock.
+The [campaign settings and playtests](docs/solo.md) explain where the remake differs. Green sites can return in the recordings, but each pays once in the campaign. The reference recording stops shortly after Double Diamond begins, so most of that course is a proposed layout.
+
+Open the [interactive field study](https://evianzhow.github.io/ngage_snakes_remake/field-study.html) or build and open `Field-study.html` to trace a simulated solution for each preset. The [emulator guide](docs/symbian-emulator.md) covers the original game setup.
 
 Further reading includes [All About Symbian on the letters](https://www.allaboutsymbian.com/reviews/item/Snakes.php), [GameSpot on timed objectives and multipliers](https://www.gamespot.com/reviews/snakes-review/1900-6117072/), and [All About N-Gage on holes](https://www.allaboutngage.com/reviews/item/Snakes1.php).
 
-See the [Symbian emulator guide](docs/symbian-emulator.md) for the original game setup. This repository includes no original game files, phone ROM, or emulator. The build includes third-party notices for Three.js and the bundled fonts.
+This repository includes no original game files, phone ROM, or emulator. The build includes third-party notices for Three.js and the bundled fonts.

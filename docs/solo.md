@@ -1,54 +1,56 @@
-# Solo reconstruction notes
+# Solo campaign settings and playtests
 
-This branch uses the 12 candidate fields from the supplied SnakesLab dynamic atlas. The reconstruction combines two playthroughs, referred to here as A (local emulator) and B (second recording). A tracked field is a best fit to the visible floor. Blank regions, wall types, path endpoints and uncertain pickups can change as better evidence becomes available. No game executable, phone image, captured frame or recording is required to build or run the project.
+All 12 numbered stages are selectable from the start. The [original-game study](research/README.md) compares two EKA2L1 sessions and a separate recording. The following values describe the **browser remake**. The study informed the geography, movement and progression. The timers, damage and Evolve targets were tuned for this campaign.
+
+## Campaign settings
+
+| Level | Grid and side | Clock (s) | Cells/s | Sites | First paths | Evolve target | Time left on detour run |
+| --- | --- | ---: | ---: | --- | --- | ---: | ---: |
+| 1 Initial | Square 24 | 60 | 2.51 | 8 ordered | Greens only | 8 | 31.65 s (53%) |
+| 2 First Steps | Square 16 | 75 | 2.94 | 7 ordered | After 7 | 19 | 31.05 s (41%) |
+| 3 Triple Path | Square 16 | 108 | 3.33 | 15 total, 7 ordered then 8 together | After 7, then A → B → C | 54 | 35.03 s (32%) |
+| 4 Branches | Square 16 | 54 | 3.75 | 4 simultaneous | After 1, branches | 64 | 16.63 s (31%) |
+| 5 Paired | Square 24 | 64 | 4.12 | 1 single-use | After 1, two chains | 75 | 18.77 s (29%) |
+| 6 Snaking | Square 32 | 90 | 4.12 | 7 simultaneous | Two at launch | 136 | 22.48 s (25%) |
+| 7 Pickup Path | Hex 32 | 58 | 3.31 | 7 ordered | After 7, diagonal | 36 | 14.22 s (25%) |
+| 8 Straight Lines | Hex 32 | 55 | 3.73 | 4 simultaneous | After 1, two chains | 53 | 9.83 s (18%) |
+| 9 Hex Run | Hex 32 | 65 | 5.52 | 1 unconfirmed site | Lit at launch, repeats | 162 | 11.62 s (18%) |
+| 10 Framed | Hex 32 | 43 | 5.47 | 8 simultaneous | After 1, two entrances | 76 | 6.83 s (16%) |
+| 11 Paperclip | Hex 32 | 53 | 5.47 | 5 simultaneous | Lit at launch, repeats | 115 | 6.90 s (13%) |
+| 12 Double Diamond | Hex 32 | 34 | 5.48 | 1 observed | After 1, proposed circuit | 78 | 1.75 s (5%) |
+
+
+The side length is the repeat distance in stored rows and columns. The clock starts after the countdown. Opening numbers refer to green pickups. The [presets](../src/maps/campaign/) define the complete path dependencies. Levels 9 and 11 clear their path history after a full circuit so each edge can pay again.
+
+### How to read the playtest results
+
+The last column is the remaining time on a successful, scripted Chrome replay. It used a controlled frame clock, no boost, braking at turns and deliberate detours. Framed took a retry after two early wall hits. Double Diamond left only 1.75 seconds. This is a useful baseline for testing route changes, but a player learning the map may need much longer.
+
+The [route search](../scripts/routes.js) separately finds a legal solution for each preset. The tests replay those solutions and the generated field study draws them. These runs check that the courses can be cleared. They do not measure typical player performance or prove optimality.
+
+## Differences from recorded play
+
+| Feature | Original recordings | Remake |
+| --- | --- | --- |
+| Clock | Visible start cards include Initial 60 s, First Steps 50 s, Paired 50 s, Snaking 100 s and Levels 9–12 at 80, 90, 100 and 130 s. | The table above gives the playable timers. Early stages allow more recovery time relative to the tested route. |
+| Speed | A and B show different speeds even where their countdowns agree. | Cruise uses A for 1–8 and B for 9–12, rounded to two decimals. Green strips raise the target speed to at least 8.59 cells/s. Red strips halve it. |
+| Energy-Ups | Earlier sites can return. Some maps have several simultaneous greens. | Each campaign site pays once. The next eligible item waits for the body and tail to clear. The editor supports repeat visits on custom maps. |
+| Path gates | A path appearing at 35 points can coincide with seven greens, a particular site and a change in length. | Green counts and completed path IDs are explicit prerequisites. A failed traversal keeps earned progress and resets the multiplier. |
+| Wall response | A continued after hitting a breakable wall. The footage leaves the steering algorithm and penalties unresolved. | [Deflection](../src/deflection.js) checks the body and remaining walls, prefers the longest open lane and breaks ties toward the nearer end of the wall. In a dead end it can swap head and tail. |
+| Bonuses | A square interlude appears in B between Levels 6 and 7. Its layout and exact trigger remain uncertain. | SNAKES on Snaking opens a 35-second version of Initial without the star or letter. NGAGE awards a life. Letter and red refill coordinates are provisional. |
+| Geography | Wall types and route endpoints can vary by a tile. Level 12 ends at an early pause. | All 12 presets loop on one face. Double Diamond uses an assumed 32 × 32 repeat and a proposed continuation. Holes and bordered crossings are available in the editor. |
+
+See the [player guide](player-guide.md) for points, damage and retry rules. This is a single-player campaign. Multiplayer and the Tunnel, Hyperspace, Shield and Drone powers are outside this implementation.
 
 ## Rebuilding the data
 
-The game loads [campaign.json](../src/maps/campaign.json). It contains the tile codes, a quantized floor color for each cell, 68 pickup sites and 65 paths. To regenerate it from a local research export, run the following from the project root. This overwrites the campaign file, including manual edits. Commit or back up corrections first.
+The normal build reads the twelve JSON presets directly. For a single correction, follow the [contribution workflow](../README.md#contributing). The [optional importer](../scripts/import-atlas.mjs) needs the external SnakesLab dynamic model. The published CSV extracts are for comparison and do not contain the full terrain.
 
 ```sh
 node scripts/import-atlas.mjs ../SnakesLab/atlas/dynamic/model.json
-npm test
-npm run build
+git diff --no-index src/maps/campaign .work/atlas-campaign
 ```
 
-[The importer](../scripts/import-atlas.mjs) separates measurements from the balancing constants. It reads the proposed period, offset coordinates, wall classifications, speed zones, colors, sites, paths, prerequisites and repeat flags. Color channels are rounded to multiples of 17. The first tile is (0, 0), facing decreasing row numbers. All 12 fields loop. The footage does not establish hole positions for these stages. The editor supports holes and bordered maps on both grids.
+The importer writes candidates under `.work/atlas-campaign/` without replacing the presets. It reads periods, wall and speed classifications, floor samples, sites, paths and prerequisites. It rounds color channels to multiples of 17 and places provisional bonuses on nearby open tiles. The existing presets supply names, clocks, speeds, hints, topology and gameplay rules. All 12 starts are at (0, 0), facing decreasing row numbers.
 
-For a correction, copy the level in **Map creator → Campaign**. Hover to read zero-based column and row. Edit, test and export the copy. A campaign entry is the same object as a version 2 export. To make a correction survive regeneration, update the local atlas or importer as well.
-
-## Working settings
-
-| Level | Grid and period | Seconds | Cells/s | Sites | Path opening | Target |
-| --- | --- | ---: | ---: | --- | --- | ---: |
-| 1 Initial | Square 24 | 60 | 2.51 | 8 ordered | Greens only | 16 |
-| 2 First Steps | Square 16 | 50 | 2.94 | 7 ordered | After 7 | 19 |
-| 3 Triple Path | Square 16 | 70 | 3.33 | 7 ordered, then 8 additional | After 7, three bends | 54 |
-| 4 Branches | Square 16 | 70 | 3.75 | 4 simultaneous | After 1, branches | 52 |
-| 5 Paired | Square 24 | 50 | 4.12 | 1 recurring | After 1, two chains | 75 |
-| 6 Snaking | Square 32 | 100 | 4.12 | 7 simultaneous | Two at launch | 112 |
-| 7 Pickup Path | Hex 32 | 60 | 3.31 | 7 ordered | After 7, diagonal | 36 |
-| 8 Straight Lines | Hex 32 | 70 | 3.73 | 4 simultaneous | After 1, two chains | 53 |
-| 9 Hex Run | Hex 32 | 80 | 5.52 | 1 candidate | Lit at launch, repeats | 119 |
-| 10 Framed | Hex 32 | 90 | 5.47 | 8 simultaneous | After 1, two entrances | 71 |
-| 11 Paperclip | Hex 32 | 100 | 5.47 | 5 simultaneous | Lit at launch, repeats | 69 |
-| 12 Double Diamond | Hex 32 | 130 | 5.48 | 1 observed | After 1, proposed continuation | 78 |
-
-Use the table as the current configuration. Timers without readable opening cards are estimates. Speeds use A for 1–8 and B for 9–12. The recordings differ in tracked updates per second even where their countdowns agree. Green strips target B’s measured burst median of 8.59 cells/s. Red strips halve cruise speed. The boost key retains the browser game's acceleration curve. The recording does not separate every boost input from terrain effects.
-
-## What the evidence supports
-
-- The blue strip starts full and drains from the right. A timed out on Straight Lines with 4,200 points and ×6. Score alone cannot clear the stage. A finished Pickup Path as the endpoint consumed about 53 of the 91 blue pixels.
-- A standard green gives 5 times the multiplier. The opening silver star gives 200 and fills energy. A and B show distinct pickup orders on Branches. Repeated passes support serial sites on Initial, First Steps, Triple Path and Pickup Path.
-- Triple Path shows a lane at 35 points in both runs, Branches at 5, Snaking at zero. The implementation uses green counts as the working trigger. The evidence also permits other explanations such as body length. B reaches ×14 on Hex Run. Following a path end to end raises the multiplier and abandoning it resets the multiplier.
-- A shows a breakable impact followed by continued movement. The tips distinguish more damaging solid barriers. Depletion, self-contact and timeout are separate loss conditions. Three initial snake icons and reduced stock on a retry support a lives counter.
-- The menu, wireframe intro, hollow score, slim strip, multiplier, clock, reservoirs and centered chase camera follow the proportions of the supplied 176 × 208 HUD frames. The browser keeps touch controls, accessible text, key remapping, the editor and credits.
-
-## Decisions that need more footage
-
-1. One green or newly traversed path edge removes one unit. Finishing adds 3 units, 4 on First Steps and 21 on Pickup Path. The last step on Pickup Path therefore removes 22/36 of the bar. Targets, path points (10 per new edge and 50 on completion, times the current multiplier), letter points (500) and time points (10 per rounded-up second) are tuning values. A failed traversal preserves earned progress. A circuit resets after all its paths are complete.
-2. Simultaneous sites return independently after 10 seconds. The ordered set cycles immediately. Triple Path's extra groups open together after the seventh pickup. Several locations in the later levels are candidates. Double Diamond has footage only through the opening green and first turn. Most of its floor and the second diamond are proposals.
-3. Energy starts at 60 of 100. Each green adds 15 and grows the body by one. Breakable and solid impacts cost 25 and 45 energy and shorten the body by two and three respectively. Deflection tries an open right turn first. Deflection angles, growth, the four-second boost supply and all damage values are inferred.
-4. The two letter rewards are distinct. NGAGE uses five stage slots in each chapter and awards a life. SNAKES on Snaking opens a square interlude before Pickup Path. Its unmeasured layout reuses Initial as a 35-second, eight-green challenge. Letter and red refill placements are provisional. The opening star is placed on the measured approach. Starting stock, retry accounting, level locks and saving best scores per stage are local conventions.
-5. No multiplayer, network services or simulated opponents are included. Additional powers described in tips (Tunnel, Hyperspace, Shield and Drone) lack verified placements and controls in the reconstructed campaign. Infinite surfaces change only at holes. The grid and map data remain separate from each player's mutable Run, Evolution state and presentation events. A multiplayer mode would need shared pickup ownership, collision arbitration and its own scoring policy.
-
-The generated field study and test suite use [a route search](../scripts/routes.js) to replay legal turns at normal speed. This verifies playability under these settings. It cannot establish historical accuracy.
+Review the diff and apply the desired corrections to the matching preset. A difference produces exit code 1 from `git diff --no-index`. Run `npm test` and `npm run build` after editing.
