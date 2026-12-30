@@ -1,6 +1,4 @@
-import { routes } from '../scripts/routes.js'
-import { Run } from '../src/game.js'
-import { wrap } from '../src/maps/grid.js'
+import { replay } from './replay.mjs'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
@@ -21,16 +19,16 @@ await p.addInitScript(() => {
   let callbacks = [],
     t = 0
   window.requestAnimationFrame = (cb) => callbacks.push(cb)
-  window.advance = (n) => {
+  window.advance = (n, ms) => {
     for (let i = 0; i < n; i++) {
       const current = callbacks
       callbacks = []
-      t += 125
+      t += ms
       current.forEach((fn) => fn(t))
     }
   }
 })
-const tick = (n) => p.evaluate((n) => window.advance(n), n)
+const tick = (n, ms = 125) => p.evaluate(([n, ms]) => window.advance(n, ms), [n, ms])
 const press = (c) => p.keyboard.press(c)
 const read = (s) => p.locator(s).textContent()
 const click = (id) => p.locator('[data-do="' + id + '"]').evaluate((el) => el.click())
@@ -43,7 +41,25 @@ try {
   await p.waitForSelector('.menu', { state: 'attached' })
   await p.evaluate(() => document.fonts.ready)
   await tick(2)
+  const menuColors = () => p.locator('.menu .action').evaluateAll(items =>
+    items.map(item => getComputedStyle(item).backgroundColor))
+  const idle = await menuColors()
+  assert.equal(new Set(idle).size, 1)
+  const box = await p.locator('[data-do="levels"]').boundingBox()
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  const hovering = await menuColors()
+  assert.notEqual(hovering[1], idle[1])
+  assert.equal(hovering[0], idle[0])
+  await p.mouse.move(1, 1)
+  assert.deepEqual(await menuColors(), idle)
   await click('sound')
+  await click('levels')
+  assert.equal(await p.locator('.course:enabled').count(), 12)
+  assert.equal(await p.locator('.course em').count(), 0)
+  await click('level11')
+  assert.match(await read('.preview-title'), /Double Diamond/)
+  await press('Escape')
+  await click('menu')
   await click('help')
   await snap('guide')
   await press('Escape')
@@ -65,81 +81,32 @@ try {
   assert.equal(await read('#callout'), '')
   await press('Escape')
   await tick(6)
-  assert.equal(await read('#timer'), '01:15')
+  assert.equal(await read('#timer'), '60')
   await press('Space')
-  // Predict keyboard timing with a separate model. Only keyboard and UI
-  // events enter the browser, then the assertions read the rendered HUD.
-  async function clear(index, route, countdown = true) {
-    if (countdown) {
-      await press('Enter')
-      await p.keyboard.down('w')
-      await tick(20)
-    }
-    const g = new Run(index)
-    g.countdown = 0
-    const controls = { 1: 'd', '-1': 'q', 2: 'e', '-2': 'a' }
-    let ticks = 0,
-      firstDrop = true,
-      firstFlip = true
-    const flush = async () => {
-      if (ticks) await tick(ticks)
-      ticks = 0
-    }
-    for (const [dir, n] of route || routes[index]) {
-      if (g.ended) break
-      let turn = wrap(dir - g.dir, g.dirs)
-      if (turn > g.dirs / 2) turn -= g.dirs
-      turn *= g.body[0].s
-      if (turn) {
-        await flush()
-        await press(controls[turn])
-        g.steer(turn)
-      }
-      for (let j = 0; j < n && !g.ended; j++) {
-        const from = g.body[0]
-        let flipped = g.flipping,
-          dropped = g.dropping
-        while (g.body[0] === from && !g.ended) {
-          g.update(0.125)
-          ticks++
-        }
-        if (flipped && (dropped ? firstDrop : firstFlip)) {
-          await flush()
-          const face = await read('#face')
-          assert.ok(face.includes(g.body[0].s === -1 ? 'Underside' : 'Top'))
-          await p.screenshot({ path: '.work/' + (dropped ? 'drop' : 'rim') + index + '.jpg' })
-          if (dropped) firstDrop = false
-          else firstFlip = false
-        }
-      }
-    }
-    await flush()
-    await p.keyboard.up('w')
-    console.log(g.level.name, await read('#progress'), await read('#score'))
-    assert.equal(await read('#progress'), g.total + ' / ' + g.total)
-    assert.equal(await read('h2'), 'Level clear')
-    assert.equal(await read('#shields'), '◆◆◆')
-  }
-  await clear(
-    0,
-    [
-      [0, 6],
-      [3, 6],
-      [0, 4],
-      [1, 12],
-      [2, 7],
-    ],
-    false,
-  )
-  assert.equal(await p.locator('.dialog .found').textContent(), 'N')
+  const turn = (d) => press({ 1: 'd', '-1': 'q', 2: 'e', '-2': 'a' }[d])
+  await replay(0, turn, tick, read)
+  await p.keyboard.up('w')
   await snap('cleared')
-  for (const i of [2, 4]) {
-    await click('menu')
-    await click('levels')
-    assert.equal(await p.locator('.sheet .found').textContent(), 'N')
-    await click('level' + i)
-    await clear(i)
-  }
+  const score = await read('#score')
+  const before = await p.screenshot()
+  await tick(20)
+  assert.notDeepEqual(await p.screenshot(), before)
+  assert.equal(await read('#score'), score)
+  assert.equal(await read('h2'), 'Map clear')
+  assert.equal(await p.locator('body.warning').count(), 0)
+  await click('menu')
+  await click('levels')
+  assert.equal(await p.locator('.course:enabled').count(), 12)
+  assert.equal(await p.locator('.course em').count(), 1)
+  await click('scores')
+  assert.match(await read('.rankings li'), /Initial/)
+  await press('Escape')
+  await click('level1')
+  await press('Enter')
+  await tick(20)
+  await replay(1, turn, tick, read)
+  await click('next')
+  assert.match(await read('.preview-title'), /Triple Path/)
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

@@ -4,6 +4,34 @@ const prefix = 'snake3d:map:'
 const newId = () => Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
 export function serialize(map) {
   const { version, name, grid, size, speed, time, faces } = validate(map)
+  if (version === 2) {
+    const { topology, colors, sites, paths, rules, hint } = map
+    const { serial, respawn, cycle, target, finish, word } = rules
+    const json = JSON.stringify(
+      {
+        version,
+        name,
+        grid,
+        size,
+        speed,
+        time,
+        faces,
+        topology,
+        colors,
+        sites,
+        paths: paths.map(({ id, face, requires, cells }) => ({ id, face, requires, cells })),
+        rules: { serial, respawn, cycle, target, finish, word },
+        hint: typeof hint === 'string' ? hint.slice(0, 160) : undefined,
+      },
+      null,
+      2,
+    )
+    // Keep each [x, y] or [x, y, face] on one line for reviewable map diffs.
+    return json.replace(
+      /\[\n\s*(\d+),\n\s*(\d+)(?:,\n\s*(\d+))?\n\s*\]/g,
+      (_, x, y, face) => (face === undefined ? `[${x}, ${y}]` : `[${x}, ${y}, ${face}]`),
+    )
+  }
   return JSON.stringify({ version, name, grid, size, speed, time, faces }, null, 2)
 }
 export function parse(text) {

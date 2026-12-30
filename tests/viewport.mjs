@@ -23,7 +23,7 @@ try {
       const stage = document.querySelector('#stage').getBoundingClientRect()
       const outside = Array.from(
         document.querySelectorAll(
-          '.menu button, .acknowledgements :is(a, button, p), .touch button, #tools button, .record, h1, .preview-title, #preview-hint, .vitals, #callout, .score',
+          '.menu button, .acknowledgements :is(a, button, p), .touch button, #tools button, .record, h1, .preview-title, #preview-hint, .readings, #callout, .clock, .reservoirs',
         ),
       )
         .filter((el) => {
@@ -55,6 +55,8 @@ try {
   assert.match(await credits.innerText(), /IOMO.*Nokia/)
   assert.match(await credits.innerText(), /Achraf Rad/)
   assert.equal(await credits.locator('a').count(), 2)
+  await p.keyboard.press('ArrowDown')
+  assert.match(await p.locator(':focus').getAttribute('href'), /Manual/)
   await p.keyboard.press('ArrowDown')
   assert.equal(await p.locator(':focus').getAttribute('href'), 'https://raddev.itch.io/n-snakes')
   await p.keyboard.press('Escape')

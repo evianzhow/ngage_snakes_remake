@@ -34,16 +34,16 @@ export function snakeModels() {
     const inner = [sign * 0.315, 0.19, -0.29]
     const chin = [sign * 0.318, 0.052, -0.28]
     const nose = [0, 0.084, 0.78]
-    face(0x06858f, tip, nose, chin, wing)
+    face(0x880000, tip, nose, chin, wing)
     face(0xe3ffff, tip, wing, inner)
-    face(sign === 1 ? 0x0edfcc : 0x55ffee, tip, inner, spine)
-    face(sign === 1 ? 0x08a9ad : 0x0bc6be, spine, inner, notch)
+    face(sign === 1 ? 0xcc0000 : 0xff2222, tip, inner, spine)
+    face(sign === 1 ? 0xaa0000 : 0xee1111, spine, inner, notch)
     face(0xcbffff, notch, inner, wing)
-    face(0x026775, wing, chin, [0, 0.04, -0.145], notch)
-    face(0x074559, nose, chin, [0, 0.04, -0.145])
+    face(0x660000, wing, chin, [0, 0.04, -0.145], notch)
+    face(0x440000, nose, chin, [0, 0.04, -0.145])
     // A narrow outlined dart set into each wing.
     face(
-      0x003846,
+      0x990000,
       [sign * 0.206, 0.229, -0.112],
       [sign * 0.092, 0.248, 0.228],
       [sign * 0.135, 0.259, -0.036],
@@ -73,10 +73,10 @@ export function bodyMesh() {
     new T.MeshBasicMaterial({ side: T.DoubleSide, vertexColors: true }),
   )
   obj.frustumCulled = false
-  const palette = [0x046776, 0xd0ffff, 0x18ded2, 0x08bcbd, 0xd0ffff, 0x048c93, 0x013e4e].map(
+  const palette = [0x660000, 0xd0ffff, 0xff1111, 0xdd0000, 0xd0ffff, 0x880000, 0x440000].map(
     (c) => new T.Color(c),
   )
-  const seam = new T.Color(0xafffff)
+  const seam = new T.Color(0xffffff)
   function update(nodes) {
     // A link has seven quads plus up to seven more for its seam. Large
     // custom courses and chains of flips can exceed the original buffer.
@@ -116,7 +116,8 @@ export function bodyMesh() {
         .clone()
         .add(v)
         .divideScalar(Math.max(0.6, 1 + u.dot(v)))
-      const taper = Math.min(1, Math.max(0.006, (end - distance) / 1.04))
+      const taper =
+        (nodes[i].swell ? 1.7 : 1) * Math.min(1, Math.max(0.006, (end - distance) / 1.04))
       const pt = (x, y) =>
         p
           .clone()
@@ -162,8 +163,8 @@ export function gem() {
   for (let i = 0; i < 4; i++) {
     const a = mid[i],
       b = mid[(i + 1) % 4]
-    face(i % 2 ? 0xffec78 : 0xffca23, a, b, [0, 0.72, 0])
-    face(i % 2 ? 0xff9a1b : 0xe27009, a, b, [0, -0.72, 0])
+    face(i % 2 ? 0x22ff22 : 0x00cc00, a, b, [0, 0.72, 0])
+    face(i % 2 ? 0x009900 : 0x006600, a, b, [0, -0.72, 0])
   }
   return mesh()
 }

@@ -6,7 +6,8 @@ import '@fontsource/space-mono/latin-700.css'
 import './style.css'
 import * as T from 'three'
 import { snakeModels, gem } from './models.js'
-import { titleScene } from './title.js'
+import './solo.css'
+import { maps } from './maps/campaign.js'
 import {
   home,
   tool,
@@ -14,9 +15,9 @@ import {
   creditsScreen,
   helpScreen,
   selectScreen,
+  scoresScreen,
   overlay,
   scoreText,
-  timeText,
 } from './interface.js'
 import { Run, fullSet } from './game.js'
 import { wake, music, audio, sound } from './audio.js'
@@ -24,10 +25,10 @@ import { createArena } from './arena.js'
 import { binding, configScreen, resetKeys, assign, actionFor, codeFor } from './controls.js'
 
 const stage = document.querySelector('#stage')
-const renderer = new T.WebGLRenderer({ canvas: stage, antialias: true, alpha: true })
+const renderer = new T.WebGLRenderer({ canvas: stage, antialias: false, alpha: true })
 const parts = snakeModels(),
   diamond = gem()
-const title = titleScene(parts, diamond)
+
 const framePeriod = 1000 / 30
 const previewDuration = 3.25
 let nextPaint = 0,
@@ -37,7 +38,7 @@ function resize() {
   // A low-resolution world with a native-resolution HUD. Keep small screens legible.
   const short = Math.min(innerWidth, innerHeight)
   const scale = game
-    ? Math.min(0.9, Math.max(0.6, 320 / short), 1024 / Math.max(innerWidth, innerHeight))
+    ? Math.min(1, Math.max(0.32, 240 / short), 840 / Math.max(innerWidth, innerHeight))
     : Math.min(0.5, 240 / short, 512 / Math.max(innerWidth, innerHeight))
   const width = Math.round(innerWidth * scale)
   const height = Math.round(innerHeight * scale)
@@ -80,11 +81,14 @@ function setSpeedLock(id) {
 touchLayout.addEventListener('change', () => {
   if (!touchLayout.matches) setSpeedLock('')
 })
-// Retain the original storage keys so existing scores and bindings carry over.
+// Keep the legacy course scores separate.
 try {
   hints = localStorage.getItem('coilshift-hints') === 'on'
-  collected = Number(localStorage.getItem('coilshift-letters')) & fullSet
-  records = JSON.parse(localStorage.getItem('coilshift-scores') || '{}')
+  collected = Number(localStorage.getItem('snakes-solo-letters')) & fullSet
+  const saved = JSON.parse(localStorage.getItem('snakes-solo-scores') || '{}')
+  maps.forEach((_, i) => {
+    if (Number.isSafeInteger(saved?.[i]) && saved[i] > 0) records[i] = saved[i]
+  })
   enabled = localStorage.getItem('coilshift-sound') !== 'off'
 } catch {}
 audio(enabled)
@@ -102,7 +106,7 @@ function toolbar() {
     return
   }
   tools.innerHTML =
-    (['home', 'pause', 'help'].includes(mode) ? tool('settings', 'Configuration', 'gear') : '') +
+    (['pause', 'help'].includes(mode) ? tool('settings', 'Configuration', 'gear') : '') +
     tool('sound', enabled ? 'Mute sound' : 'Enable sound', enabled ? 'sound' : 'mute') +
     (document.fullscreenEnabled
       ? tool(
@@ -123,14 +127,15 @@ function show(next) {
   if (mode === 'creator') creator.resume()
   if (mode === 'help') main.innerHTML = helpScreen()
   if (mode === 'credits') main.innerHTML = creditsScreen()
+  if (mode === 'scores') main.innerHTML = scoresScreen(records)
   if (mode === 'levels') main.innerHTML = selectScreen(records, collected)
-  if (game) $('#overlay').innerHTML = mode === 'play' ? '' : overlay(mode, game)
+  if (game) $('#overlay').innerHTML = mode === 'play' || mode === 'dying' ? '' : overlay(mode, game)
   if (mode === 'settings') configure()
   toolbar()
 }
-function begin(source) {
+function begin(source, lives = 3) {
   arena?.dispose()
-  game = new Run(source, event, collected)
+  game = new Run(source, event, collected, lives)
   arena = createArena(game, parts, diamond, previewDuration)
   main.innerHTML = hud(game)
   setSpeedLock('')
@@ -148,45 +153,62 @@ function leave(next) {
 function event(kind, k) {
   if (kind === 'impact') {
     arena.fracture(k)
-    sound(k.kind === 'block' ? 'damage' : k.kind, game.streak + 1)
+    sound(k.kind === 'block' ? 'damage' : k.kind === 'marker' ? 'gem' : k.kind, game.streak + 1)
     return
   }
-  if (!['gem', 'piece', 'damage', 'solid'].includes(kind)) sound(kind, game.streak)
-  if (kind === 'piece' && game.custom) {
-    notice = 'Bonus +500 · 5 charge'
-    noticeTime = 1.6
+  if (kind === 'award') {
+    flash('#popups', k, 'hollow')
     return
   }
-  if (kind === 'piece') {
-    const finished = collected !== fullSet && game.collected === fullSet
-    collected = game.collected
-    try {
-      localStorage.setItem('coilshift-letters', String(collected))
-    } catch {}
-    notice = finished ? 'N G A G E   ·   Double score' : game.piece + '   +500   ·   5 charge'
-    noticeTime = 1.6
-    return
-  }
+  if (!['gem', 'piece', 'damage', 'solid'].includes(kind))
+    sound(kind === 'path' ? 'piece' : kind, game.streak)
   if (game.ended) {
-    if (!game.custom && kind === 'won' && game.score > (records[game.index] || 0)) {
-      records[game.index] = game.score
+    if (!game.custom && kind === 'won' && !game.bonusRound) {
+      records[game.index] = Math.max(records[game.index] || 0, game.score)
+      collected = game.collected
       try {
-        localStorage.setItem('coilshift-scores', JSON.stringify(records))
+        localStorage.setItem('snakes-solo-scores', JSON.stringify(records))
+        localStorage.setItem('snakes-solo-letters', String(collected))
       } catch {}
     }
-    show(kind)
-  } else if (kind !== 'gem') {
-    if (['damage', 'wall', 'tail', 'solid'].includes(kind)) arena.hit()
-    notice = {
-      flip: game.body[0].s === 1 ? 'Underside' : 'Top side',
-      solid: 'Barrier  −1 shield',
-      damage: 'Block hit  −1 shield',
-      tail: 'Tail hit  −1 shield',
-      wall: 'Edge hit  −1 shield',
-      boost: 'Speed boost',
-    }[kind]
-    noticeTime = 1.4
+    show(kind === 'won' ? 'won' : 'dying')
+    return
   }
+  if (['damage', 'wall', 'tail', 'solid'].includes(kind)) {
+    arena.hit()
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      $('#shade').animate([{ background: '#fffd' }, { background: 'transparent' }], 160)
+  }
+  const messages = {
+    gem: 'Energy Up',
+    star: 'Energy Max',
+    refill: 'Boost Up',
+    piece: game.bonusLetters
+      ? 'SNAKES'.slice(0, game.bonusLetters)
+      : game.collected
+        ? 'Bonus letter'
+        : 'Extra life',
+    path: 'Power Path',
+    miss: 'Path broken',
+    boost: 'Speed boost',
+    flip: game.body[0].s === 1 ? 'Underside' : 'Top side',
+    solid: 'Solid wall',
+    damage: 'Wall hit',
+    tail: 'Tail hit',
+    wall: 'Edge hit',
+  }
+  if (game.evolution && messages[kind]) flash('#statuses', messages[kind])
+  if (kind === 'path' || kind === 'miss') flash('#popups', '×' + game.multi, 'hollow big')
+  notice = messages[kind] || ''
+  noticeTime = 1.4
+}
+function flash(target, text, style = '') {
+  const node = document.createElement('b')
+  node.textContent = text
+  node.className = style
+  node.onanimationend = () => node.remove()
+  $(target).prepend(node)
+  if ($(target).childElementCount > 4) $(target).lastChild.remove()
 }
 function act(id) {
   wake()
@@ -231,6 +253,12 @@ function act(id) {
     else document.documentElement.requestFullscreen().catch(() => {})
     return
   }
+  if (
+    mode === 'play' &&
+    (game.countdown > 0 || previewLeft > 0) &&
+    ['fast', 'slow', 'sharpL', 'sharpR', 'left', 'right'].includes(id)
+  )
+    return
   if (mode === 'play' && ['left', 'right', 'sharpL', 'sharpR'].includes(id)) {
     game.steer({ left: -1, right: 1, sharpL: -2, sharpR: 2 }[id])
     sound('turn')
@@ -244,11 +272,19 @@ function act(id) {
   sound('click')
   if (id === 'creator') return leave('creator')
   if (id === 'menu' || id === 'back') return leave(game?.custom ? 'creator' : 'home')
-  if (id === 'levels' || id === 'help' || id === 'credits') leave(id)
-  if (/^level\d+$/.test(id)) begin(+id.slice(5))
+  if (id === 'scores' || id === 'levels' || id === 'help' || id === 'credits') leave(id)
+  if (/^level\d+$/.test(id)) {
+    const i = +id.slice(5)
+    if (maps[i]) begin(i)
+  }
   if (id === 'start') begin(0)
-  if (id === 'retry') begin(game.custom ? game.map : game.index)
-  if (id === 'next') begin(game.index + 1)
+  if (id === 'retry' && (game.custom || game.lives))
+    begin(
+      game.custom ? game.map : game.index,
+      game.custom ? 3 : game.ended && game.ended !== 'won' ? game.lives : game.entryLives,
+    )
+  if (id === 'next')
+    begin(game.bonusRound ? 6 : game.bonusLetters === 6 ? maps.length : game.index + 1, game.lives)
   if (id === 'pause') show('pause')
   if (id === 'resume') show('play')
 }
@@ -271,6 +307,7 @@ document.addEventListener('pointerdown', (e) => {
   else if (b.closest('.touch')) act(b.dataset.do)
 })
 window.addEventListener('keydown', (e) => {
+  if (mode === 'dying') return
   if (mode === 'creator') return creator.keydown(e)
   if (e.ctrlKey || e.metaKey || e.altKey) return
   const c = codeFor(e)
@@ -311,19 +348,30 @@ window.addEventListener('keydown', (e) => {
   e.preventDefault()
   if (e.repeat) return
   if (c === 'Escape' && mode !== 'home')
-    return act(mode === 'settings' ? 'done' : mode === 'pause' ? 'resume' : 'menu')
+    return act(
+      mode === 'settings'
+        ? 'done'
+        : mode === 'pause'
+          ? 'resume'
+          : mode === 'scores'
+            ? 'levels'
+            : 'menu',
+    )
   const menu = game ? $('#overlay') : main
   if (c === 'Enter' || c === 'Space') {
     const target = document.activeElement.closest('button, a') || menu.querySelector('button')
     return target?.click()
   }
   if (c.startsWith('Arrow')) {
-    const items = [...menu.querySelectorAll('button, a')].filter((el) => el.offsetHeight)
+    const items = [...menu.querySelectorAll('button, a')].filter(
+      (el) => el.offsetHeight && !el.disabled,
+    )
     const index = items.indexOf(document.activeElement)
     const inc =
       (c === 'ArrowUp' || c === 'ArrowLeft' ? -1 : 1) *
       (mode === 'levels' && ['ArrowUp', 'ArrowDown'].includes(c) && innerWidth > 700 ? 2 : 1)
-    items[((index < 0 ? 0 : index) + inc + items.length) % items.length].focus()
+    const next = index < 0 ? (inc > 0 ? 0 : items.length - 1) : (index + inc + items.length) % items.length
+    items[next]?.focus()
   }
 })
 window.addEventListener('keyup', (e) => pressed.delete(codeFor(e)))
@@ -341,7 +389,7 @@ function write(selector, value) {
 function refresh() {
   const g = game
   for (const button of document.querySelectorAll('.touch button')) {
-    if (button.disabled !== (g.countdown > 0)) button.disabled = g.countdown > 0
+    if (button.disabled !== g.countdown > 0) button.disabled = g.countdown > 0
   }
   document.body.classList.toggle('survey', previewLeft > 0)
   document.body.classList.toggle('intro', !previewLeft && g.countdown > 1.73)
@@ -351,26 +399,28 @@ function refresh() {
     $('#preview-hint').textContent = courseHint(g.level)
     return
   }
-  write(
-    '#face',
-    (g.level.hex ? 'Hex' : 'Square') +
-      ' grid' +
-      (g.level.dual ? (g.body[0].s === 1 ? '  /  Top' : '  /  Underside') : ''),
-  )
+  write('#face', g.body[0].s === 1 ? 'Top' : 'Underside')
   write('#score', scoreText(g.score))
+  write('#points', g.ended ? '' : g.points || '')
+  const bearing = g.evolution?.bearing()
+  $('#bearing').hidden = bearing == null || g.countdown > 0
+  if (bearing != null) $('#bearing').style.transform = 'rotate(' + bearing + 'rad)'
   write('#multi', '×' + g.multi)
-  write('#timer', timeText(g.time))
-  $('#timer').classList.toggle('danger', g.time <= 10)
-  write('#progress', g.progressUnits + ' / ' + g.total)
-  for (const [i, el] of document.querySelectorAll('.score .letters span').entries()) {
-    el.classList.toggle('found', !!(g.collected & (1 << i)))
-    el.classList.toggle('active', i === g.slot && !g.gotPiece)
-  }
-  write('#shields', '◆'.repeat(g.shields) + '◇'.repeat(3 - g.shields))
-  $('#fill').style.width = (100 * g.progressUnits) / g.total + '%'
+  write('#timer', Math.ceil(g.time))
+  const fraction = g.time / g.level.time
+  $('.clock').style.setProperty('--remaining', Math.ceil(fraction * 8) * 45 + 'deg')
+  $('.clock').classList.toggle('danger', g.time <= 10)
+  document.body.classList.toggle('warning', mode === 'play' && g.time <= 10 && Math.floor(g.time * 3) % 2 === 0)
+  const remaining = 100 * (1 - g.progressUnits / g.total)
+  $('#fill').style.width = remaining + '%'
+  $('#evolve').setAttribute('aria-valuenow', Math.ceil(remaining))
+  $('#energy').style.width = (g.evolution?.energy ?? (g.shields * 100) / 3) + '%'
+  $('#fuel').style.width = (g.evolution ? g.evolution.fuel * 25 : (g.boost / 1.55) * 100) + '%'
   let message = g.countdown > 0 ? '<strong>' + Math.ceil(g.countdown) + '</strong>' : ''
   if (hints) {
-    if (noticeTime > 0) message += notice
+    if (g.evolution && g.evolution.trail) message += 'Follow the blue path'
+    else if (g.evolution) message += g.level.name + ' · ' + Math.ceil(remaining) + '% left'
+    else if (noticeTime > 0) message += notice
     else if (!g.next && !g.countdown) message = 'Turn now'
   }
   const callout = $('#callout')
@@ -400,6 +450,8 @@ function frame(ms) {
     noticeTime -= dt
     game.update(dt, speed)
     elapsed += dt
+  } else if (mode === 'dying' || mode === 'won') {
+    elapsed += dt
   }
   music(mode === 'play')
   if (ms + 0.1 < nextPaint) return
@@ -410,8 +462,9 @@ function frame(ms) {
   if (game) {
     if (previewLeft > 0) arena.preview(renderer, ratio, 1 - previewLeft / previewDuration)
     else arena.draw(renderer, elapsed, ratio)
+    if (mode === 'dying' && arena.deathFinished) show(game.ended)
     refresh()
-  } else title(renderer, ms / 1000, ratio)
+  }
   elapsed = 0
 }
 show('home')

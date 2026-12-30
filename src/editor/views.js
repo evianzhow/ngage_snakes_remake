@@ -1,5 +1,5 @@
 import { escapeHTML } from '../html.js'
-import { tiles, limits } from '../maps/format.js'
+import { tiles } from '../maps/format.js'
 const diamondIcon =
   '<svg viewBox="-20 -20 40 40" aria-hidden="true"><path fill="#ffad13" d="M0 -16 12 0 0 16 -12 0Z"/><path fill="#fff385" d="M0 -16 12 0H-12Z"/></svg>'
 const swatch = (code) =>
@@ -41,11 +41,12 @@ function gridIcon(hex) {
     }
   return `<svg viewBox="-27 -27 54 54" aria-hidden="true">${cells}</svg>`
 }
-export function dimensions({ grid, size }) {
+export function dimensions({ grid, size, version }) {
+  if (version === 2) return (grid === 'hex' ? 'Hex' : 'Square') + ' · ' + size + ' × ' + size
   return grid === 'hex' ? `Hex · R${size}` : `Square · ${size} × ${size}`
 }
 export function setup(grid = 'square', firstSide = 1) {
-  const [min, max] = limits[grid]
+  const [min, max] = [7, 32]
   return `<div class="maker setup"><div class="maker-inner">
     <header>${button('exit', 'Main menu', 'back', 'compact')}<h2>Map <em>Creator</em></h2>
     ${button('import', 'Import', 'import', 'mobile-icon')}<input type="file" hidden accept=".json,application/json" id="map-file"></header>
@@ -59,8 +60,9 @@ export function setup(grid = 'square', firstSide = 1) {
         )
         .join('')}</div>
       <div class="fields"><label>Map name<input id="new-name" placeholder="Untitled" maxlength="24" autocomplete="off"></label>
-      <label>${grid === 'square' ? 'Side length' : 'Radius'}<input type="number" inputmode="numeric" required id="map-size" min="${min}" max="${max}" value="${grid === 'hex' ? 6 : 13}"></label></div>
-      <p class="size-info">${min}–${max} ${grid === 'hex' ? 'rings' : 'tiles per side'} <span id="area"></span></p>
+      <label>Side length<input type="number" inputmode="numeric" required id="map-size" min="${min}" max="${max}" value="16"></label></div>
+      <p class="size-info">${min}–${max} tiles per side <span id="area"></span></p>
+      <label>Edges <select id="new-topology"><option value="infinite">Infinite loop</option><option value="bordered">Bordered · flip over edge</option></select></label>
       <div class="first-face"><span>Edit first</span><div class="tabs">
       ${button('first-top', 'Top', null, '', `aria-pressed="${firstSide === 1}"`)}
       ${button('first-bottom', 'Underside', null, '', `aria-pressed="${firstSide === -1}"`)}
@@ -101,12 +103,17 @@ export function listView(maps, originals) {
 }
 const brushes = ['*', '#', 'x', 'O', '>', 'L', 'S', '.']
 export const guidance = {
-  '*': 'Collect all the gold diamonds to win.',
-  '#': 'Solid walls reset the snake on impact.',
-  x: 'Breakable blocks cost one shield.',
+  tint: 'Paint the top floor color. Speed tiles and paths take priority.',
+  '*': 'Place a green Energy-Up.',
+  '#': 'Impenetrable cube. Costs up to three segments. Fatal at minimum length.',
+  x: 'Breakable pyramid. Shatters on impact and costs two segments.',
   O: 'Holes connect both faces. Erase to close.',
-  '>': 'Speed pad. Add food here to combine them.',
-  L: 'One bonus letter gives five charge.',
+  '>': 'Fast tile. Can share an Energy-Up.',
+  L: 'Place a bonus letter.',
+  path: 'Extend the selected path. Tap an earlier tile to trim.',
+  '<': 'Slow tile. Halves cruising speed.',
+  A: 'Energy Max star, worth 200 points.',
+  B: 'Red Boost Up. Restores boost.',
   S: 'Top only. Leave two clear tiles below the head.',
   '.': 'Click a tile to erase it. Right-click also erases.',
 }
@@ -127,14 +134,15 @@ export function editing(map) {
       </section>
       <aside><div class="properties"><h3>Tiles</h3>
         <label>Timer <input id="map-time" aria-label="Timer in seconds" type="number" min="15" max="600" value="${map.time}"> s</label></div>
-        <div class="palette">${brushes
+        <div class="palette">${(map.version === 2 ? [...brushes, '<', 'A', 'B', 'path'] : brushes)
           .map(
             (
               code,
             ) => `<button data-brush="${code}" title="${guidance[code]}" ${map.faces.length === 1 && code === 'O' ? 'disabled' : ''}>
-          ${swatch(code)}${tiles[code]}</button>`,
+          ${brushes.includes(code) ? swatch(code) : '<b>' + { '<': '−', A: '★', B: '♦', path: '▪▪▪' }[code] + '</b>'}${map.version === 2 ? { '*': 'Energy-Up', '#': 'Solid', x: 'Breakable', '>': 'Fast', path: 'Path' }[code] || tiles[code] : tiles[code]}</button>`,
           )
           .join('')}</div>
+        ${map.version === 2 ? '<details class="course-rules"><summary>Course rules &amp; paths</summary><div id="course-rules"></div></details>' : ''}
         <p class="instructions">Choose a tool and click a tile. ${map.faces.length === 2 ? 'Use Top and Underside to edit each face.' : 'This course has one surface.'}</p>
         <div role="status"></div>
       </aside>

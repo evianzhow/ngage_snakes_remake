@@ -1,58 +1,60 @@
 # Snakes 3D Remake player guide
 
-[Run the game](../README.md#quick-start) · [Playing](#playing) · [Courses](#courses) · [Map Creator](#map-creator)
-
 ## Playing
 
-Wait for the countdown to finish before steering, boosting, or braking. Early inputs are discarded, including when the snake returns to the start after a collision. You can still pause during the countdown.
+Choose **Start game** for Initial. **Level select** lets you start any of the twelve stages immediately, shows your best result for each and links to the ranked high scores. Tap or press Enter to skip the wireframe card. Steering and speed inputs are ignored until the countdown is over.
 
-Fill the charge bar before time expires. A gold diamond gives one charge and 100 points times your multiplier. Every five consecutive diamonds raise the multiplier by one, up to 5×. Every third consecutive diamond lengthens the snake. Empty tiles end the streak. Black holes have no diamonds and preserve your streak as you cross. On completion, each remaining second rounded up adds 10 points and each surviving shield adds 250.
+The blue Evolve Bar under the score shrinks from right to left. Empty it while the clock still has time. The clock in the lower left loses sectors as seconds pass. Your energy is the segmented blue band at lower right, above the orange boost supply.
 
-A floating pink letter is worth five charge and 500 points once per run. That shortcut lets you finish with up to five diamonds still on the board. The first five courses each hold one slot of N G A G E. Both Gs count separately. Later courses offer a missing slot while the set is incomplete. Completing the word doubles the diamond multiplier, up to 10×. Your collection saves immediately, even if you later run out of time. Collections, completed course records and controls persist in the current browser when local storage is available.
+- Green Energy-Ups give 5 points times your multiplier, restore energy and lengthen the snake. Each site works once in the campaign. If your tail covers the next site, keep moving until it clears. The amber pointer indicates a nearby path end or, when no path is active, a green on your face.
+- Enter a blue Power Path at a large white marker. Follow the floating squares in order through the opposite end. The squares shatter as you touch them. A completed path advances the bar and increases your multiplier. Leaving early resets the multiplier. Try the path again from either end.
+- A silver star fills energy and gives 200 points. Floating red pickups recharge boost. Green floor speeds you up and red floor slows you down.
+- Violet pyramids break and cost up to two segments. Magenta cubes stay in place and cost up to three. At minimum length (two segments), either impact is fatal. A pyramid also kills you if it drains the last of your energy. A surviving cube hit turns you toward open space and briefly slows you down. In a dead end the snake can reverse from its tail. Touching your body or running out of time also costs a life.
+- Collect NGAGE across the first five stages of a chapter for an extra life. Collect the six SNAKES letters on Snaking and finish the stage to enter a timed bonus round. The bonus gives you 35 seconds to collect eight greens for an extra life.
 
-| Action | Primary | Alternate |
-| --- | --- | --- |
-| Turn left / right | Q / D | ← / → |
-| Boost / brake | W / S | ↑ / ↓ |
-| Sharp left / right on hexes | A / E | Configurable |
-| Pause / resume | Space | P or Esc |
+## Progress, points and lives
 
-Open the gear on the home or pause screen to remap keys or enable Toast hints. These temporary gameplay messages are off by default. The countdown and course preview remain visible. Select a binding and press a key. Existing bindings swap when possible. Escape cancels capture. Delete clears an alternate. Reset defaults restores the bindings above and turns hints off.
+The blue bar tracks Evolve units. The score is separate. For example, First Steps requires 19 units. Seven greens open a nine-tile path. Moving between its tiles pays eight units and finishing adds four more.
 
-On touchscreens, tap the left or right half of the arena to turn 90° on squares or 60° on hexes. On hex courses, the outermost circles give you 120° turns. Tap Boost or Brake to lock it on. The active button lights up and shows a padlock. Tap again to cruise or tap the other button to switch. The lock survives pause and screen rotation on touch devices. A new run starts at cruising speed.
+| Action | Evolve units | Points |
+| --- | ---: | ---: |
+| Collect one green | 1 | 5 × multiplier |
+| Follow a new edge between consecutive path tiles | 1 | 10 × multiplier |
+| Complete the path | 3 extra, or 4 on First Steps and 21 on Pickup Path | 50 × current multiplier, then raise it by one |
+| Collect a star or letter | 0 | 200 for a star, 500 for a letter |
+| Clear a stage | — | 10 per remaining second, rounded up |
 
-Steer relative to the head. You can queue up to two turns. Black hatches and violet rims tip the board forward around the snake. The head stays centered as the underside comes into view. Keep going straight through the flip. A rotating 3D preview shows the starting face for 3.25 seconds before the countdown. Tap or press Enter to skip to the countdown. The map stays hidden during play, leaving the underside for you to discover. Each collision costs a shield. Bright pink blocks break on impact. A dark solid wall, a closed boundary or your own body sends you back to the start. Losing your third shield ends the run.
+Breaking a square in the middle of a path does not start a traversal. Start at an endpoint. If you leave early, earned edges still count and cannot pay twice, even in reverse. Hex Run and Paperclip reset the edges after you finish the entire circuit.
+
+Start with three lives, 60 energy and four seconds of boost. Greens restore 15 energy, up to 100. A pyramid costs 25 energy and a cube costs 45. Above minimum length, hitting a cube is survivable even at zero energy. The snake favors the longer clear exit. Steering stays active during the 0.45-second slowdown.
+
+After a loss the snake shrinks and bursts. Retry while you have lives left, or start another run from Level select. On **Map clear** the snake keeps moving, but your time and score are final. The browser saves your best score for each cleared campaign stage. Starting Initial or Pickup Path begins a new NGAGE collection.
 
 ## Movement and rendering
 
-The scene renders at up to 30 frames per second with a reduced pixel resolution. The score and controls remain sharp. The input and movement clock keep running between renders.
+Use Q/D or left/right arrows to turn relative to the head. On squares you turn 90°. On hexes you turn 60°, or 120° with A/E. Touch either half to turn or use the outer double arrows on hexes. Queue up to two turns. Hold W/up to boost or S/down to brake. Touch speed controls lock until tapped again. Press Space, P or Escape to pause. **Options** lets you reassign keys or turn on hints.
 
-Lock Boost or hold the boost key to build momentum. Unlock it or release the key to coast back to cruising speed. Braking responds faster. The camera widens slightly at speed. The four unique letter meshes hover, spin and flip over their tiles on either face. Diamonds, letters and breakable blocks split into their own polygon faces when the nose reaches them. Hard barriers shed chips and stay in place. Points and shield changes register when you enter the cell.
+A looping map repeats in every direction. A black hole carries the head onto the other face. On bordered maps, going beyond a rim also flips you. The camera pitches with you, so steering stays relative to the head.
 
 ## Courses
 
-| Course | Grid | Hatches | Steering challenge |
-| --- | --- | ---: | --- |
-| First Light | Square | 0 | Follow the first straight or turn left into the N passage |
-| Switchback | Square | 2 | Turn before the wall and find the first drop |
-| Ion Bloom | Hex | 2 | Chain 60° turns across both faces |
-| Slipstream | Square | 4 | Brake after blue speed pads to avoid overshooting |
-| Over the Edge | Square | 2 | Go around the rim and return through the board |
-| Prism Bend | Hex | 4 | Make 120° turns between staggered walls |
-| Nightfall | Hex | 4 | Keep your bearings on diagonal runs after a flip |
-| Event Horizon | Square | 6 | Handle two rim crossings, speed pads and narrow lanes |
+The first six stages use squares. Pickup Path introduces hexes. Hex Run and Paperclip repeat their path chains. See [all twelve timers, speeds and opening gates](solo.md#campaign-settings) or [compare the original recordings](research/README.md).
 
 ## Map Creator
 
-Choose **Map Creator** on the home screen. Select **Square** and type a side length from 7 to 31, or **Hex** and type a radius from 3 to 15 rings. The size readout counts cells on one face. Enter a name, choose **Top** or **Underside** under **Edit first**, then choose **Create map**. To start with an existing course, select **Campaign** and **Copy**. Changes to a copy never change the original.
+New courses use the rules above. Older version 1 maps such as [Center drop](../Center-drop.json) keep their static food and shields. Each diamond adds one progress unit. A bonus letter adds five. Fill the progress requirement before the timer expires.
+
+Choose a grid and a side length from 7 to 32. Looping hex boards need an even width. Select **Infinite loop** or **Bordered** and the face to edit first. **Campaign → Copy** gives you an editable copy of any level. Exporting that copy suggests the original numbered filename. The campaign stays intact.
 
 - **Orbit** is the default drag mode. Drag left or right to rotate around the center. Drag vertically past the edge to flip the board. The selected surface and its food count follow the camera. You can also choose **Top** or **Underside** to animate the flip. The snake starts on top even when you begin editing underneath.
 - **Click or tap** to place the selected item on the visible face. A raised item's visible mesh selects its own tile. Hover with a mouse to check the tile and its coordinates. Right-click to erase.
 - **Paint** lets you drag a continuous stroke. Holding Shift while dragging also paints. Each stroke is one undo step. Use the arrows, Ctrl/Cmd+Z or Ctrl/Cmd+Shift+Z.
 - **Pan** moves the view without rotating. Middle-drag and right-drag also pan. Use the magnifier to toggle zoom or the mouse wheel to zoom around the pointer. Reset view centers the current face and restores the initial tilt.
-- **Top and Underside** share the same coordinates. All new maps have two faces with edge flips. A copy of First Light keeps its single face and closed boundaries. A hole opens both sides. Clear the opposite tile before adding a hole and erase the hole before placing food.
-- **Start** moves the snake on the top face. Its nose points up. Keep two tiles below the head clear. **Wall** resets the snake on impact. **Block** breaks. Both cost a shield. **Boost** adds a speed pad. Paint food over a boost or a boost over food to combine them. **Letter** moves the one optional N bonus. It gives 500 points and five charge in this run.
-- Set the timer between 15 and 600 seconds. **Play** tests the current draft without needing to save. Choose **Map Creator** from pause or the result screen to return to the draft with your camera angle and undo history intact. Custom runs keep campaign scores and letters separate. The editor checks tile placement and requires food for play. Playtest the layout yourself to check whether it can be completed in time.
+- **Top and Underside** share coordinates. Clear both tiles before making a hole. Erasing a hole closes both sides. Move **Start** on the top face and keep two clear cells behind it.
+- **Energy-Up** adds an independent site even over a speed tile or path. Erase removes the site first. Expand **Course rules & paths** to reorder sites or set how many cycle in order. Zero ordered sites makes all sites available together. Set **Respawn (s)** to zero to make each site single-use.
+- **Paint floor** changes a top tile’s sampled color. Pick a swatch first. Colors are rounded to the nearest 4-bit RGB shade. Speed zones and active paths have priority.
+- **Add path** starts a lane on the visible face. Choose **Path**, then tap adjacent tiles or drag in Paint mode. Tap an earlier tile to trim everything after it. A selected path is cyan. Set its unlock to a green count or a completed path. Use **Clear** to redraw the same path while keeping its prerequisites.
+- Set the timer between 15 and 600 seconds. **Play** tests the current draft without needing to save. Choose **Map Creator** from pause or the result screen to return to the draft with your camera angle and undo history intact. Custom runs keep campaign scores and letters separate. The editor checks tile placement and requires pickups or paths for play. Playtest the layout yourself to check whether it can be completed in time.
 - **Save** writes to **My maps** in this browser, including unfinished drafts. Saving an opened map updates its existing entry. Play, edit or delete saved maps from the library. **Export** downloads the current draft as JSON. **Import** opens a separate copy. Save it to keep it in the library. Use these files to move between devices, browser profiles, the hosted game and standalone HTML. Clearing browser storage removes local saves.
 
 See [the map format](../MAPS.md) for the row encoding and module boundaries.

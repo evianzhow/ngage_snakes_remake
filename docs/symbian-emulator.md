@@ -2,7 +2,9 @@
 
 Use this guide to play the original N-Gage game alongside the [field observations](../README.md#field-observations). Snakes runs natively on Symbian Series 60 v1. A Java ME emulator will report a missing MIDlet manifest if you give it the game archive. To run **Snakes 3D Remake** in a browser, see [Development](../README.md#development).
 
-The field study reached Level 1, **Initial**, on Linux x86-64 with EKA2L1 build `master-847a4d6b3`, a Nokia N-Gage RH-29 ROM and Snakes v0.2.1.9. The emulator, ROM and game files are separate downloads or device backups. None are included in this repository.
+The initial Linux smoke test reached **Initial** using EKA2L1 build `master-847a4d6b3`, a Nokia N-Gage RH-29 ROM and Snakes v0.2.1.9. Subsequent gameplay analysis used two local emulator sessions through Levels 4 and 8 and a separate recording reaching the opening of Level 12. See [recordings and measurements](research/README.md) for their scope. No emulator, ROM, game archive or recording is included here.
+
+These steps describe the tested setup. Package names, menu labels and system library requirements can vary by build.
 
 ## 1. Install EKA2L1
 
@@ -22,7 +24,7 @@ chmod +x EKA2L1-Linux-x86_64.AppImage
 1. Prepare a ROM from your original N-Gage. The [EKA2L1 N-Gage guide](https://eka2l1.github.io/quickstart/ngage/) explains how to dump it to an MMC card. Copy the ROM to your computer and name it `SYM.ROM`.
 2. Accept the first-run device prompt or choose **File → Install → Device**.
 3. Select **Device dump** (ROM + RPKG). Browse to `SYM.ROM` and click **Install**. The RH-29 used here required only the ROM. If the emulator asks for an RPKG, check the phone model and dump against the [device installation guide](https://eka2l1.github.io/quickstart/basic/installdevice/).
-4. Wait for installation to finish. Make the N-Gage the active device if several phones are installed. The status bar in the field study read `G 04.10 Game Developer SW Variant (RH-29)`. The version text can vary by ROM.
+4. Wait for installation to finish. Make the N-Gage the active device if several phones are installed. The status bar in the Linux test read `G 04.10 Game Developer SW Variant (RH-29)`. The version text can vary by ROM.
 
 ## 3. Mount the game and start playing
 
@@ -54,7 +56,7 @@ After installing the phone, close the emulator. Put `Snakes-card` beside the App
 ./EKA2L1-Linux-x86_64.AppImage --device RH-29 --mount "$PWD/Snakes-card" --runng
 ```
 
-If the N-Gage is already active, you can omit `--device RH-29`. The field study used `--mount` with an absolute folder path followed by `--runng`, which launches the single N-Gage title on the mounted card. Keep one game per folder.
+If the N-Gage is already active, you can omit `--device RH-29`. The Linux test used `--mount` with an absolute folder path followed by `--runng`, which launches the single N-Gage title on the mounted card. Keep one game per folder.
 
 ## Troubleshooting
 
@@ -66,11 +68,11 @@ If the N-Gage is already active, you can omit `--device RH-29`. The field study 
 | Qt cannot connect to a display | Start from a graphical session with X11 or XWayland available. The tested build ships the Qt `xcb` plugin. |
 | The window is blank with a graphics driver error | On Linux with Mesa, try prefixing the launch command with `LIBGL_ALWAYS_SOFTWARE=1`. |
 
-### Linux library mismatch in the field study
+### Linux library mismatch in the tested build
 
 The tested AppImage required `GLIBC_2.43` on a Debian 13 host with glibc 2.41. If you see this error, the simplest option is a compatible emulator build or a newer Linux environment. Extracting the AppImage alone does not supply glibc.
 
-For reproducibility, the study used a private copy of Debian's amd64 `libc6` package (version `2.44-7`) for this process only. To follow that approach, obtain the compatible package from Debian, save it as `libc6.deb` beside the AppImage and run the following in Bash. This leaves the host's system libraries untouched.
+For reproducibility, the Linux test used a private copy of Debian's amd64 `libc6` package (version `2.44-7`) for this process only. To follow that approach, obtain the compatible package from Debian, save it as `libc6.deb` beside the AppImage and run the following in Bash. This leaves the host's system libraries untouched.
 
 ```bash
 ./EKA2L1-Linux-x86_64.AppImage --appimage-extract

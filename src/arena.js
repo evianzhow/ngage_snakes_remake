@@ -1,7 +1,11 @@
+import { periodic } from './periodic.js'
 import * as T from 'three'
 import { holeKey } from './maps/grid.js'
 import { align, createPlayfield } from './playfield.js'
 import { fragments } from './fragments.js'
+import { victoryLap, retract } from './finish.js'
+
+const deathDuration = 1.55
 
 const V = (...args) => new T.Vector3(...args)
 const smooth = (x) => x * x * (3 - 2 * x)
@@ -11,19 +15,9 @@ const approach = 0.32
 const pitch = (u, hole) => Math.PI * smooth(hole ? Math.max(0, (u - approach) / (1 - approach)) : u)
 export function createArena(game, parts, diamond, previewDuration = 0) {
   const field = createPlayfield(game, parts, diamond)
-  const {
-    scene,
-    location,
-    reveal,
-    rims,
-    gems,
-    obstacles,
-    token,
-    animateLetter,
-    nose,
-    chain,
-    dispose,
-  } = field
+  const { scene, location, reveal, rims, gems, obstacles, animateLetter, nose, chain, dispose } =
+    field
+  let repeat, lap, lapTime = 0, death = 0, burst = 0
   const camera = new T.PerspectiveCamera(62, 1, 0.08, 80)
   const { size: n, hex } = game.level
   const angle = (2 * Math.PI) / game.dirs
@@ -33,7 +27,7 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
   // disappears behind the board as each link reaches the opening.
   nose.renderOrder = 2
   nose.onBeforeRender = (renderer) => {
-    if (game.flipping) renderer.clearDepth()
+    if ((lap?.pose ?? game).flipping) renderer.clearDepth()
   }
   scene.add(debris.mesh)
   let bearing = 0,
@@ -42,12 +36,20 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
     side = 1
   function fracture(contact) {
     const { kind, k, tile } = contact
-    const source = kind === 'gem' ? gems.get(k) : kind === 'piece' ? token.glyph : obstacles.get(k)
-    if (source) debris.burst(source, contact, forward(tile.dir * angle))
+    const dir = forward(tile.dir * angle)
+    // A pickup and a floating square may share a tile. Shatter both meshes
+    // at the same nose contact, without granting any extra path credit.
+    if (contact.marker) {
+      const square = field.markers.get(k)
+      if (square?.visible) debris.burst(square, { ...contact, kind: 'marker' }, dir)
+    }
+    const source =
+      kind === 'gem' ? gems.get(k) : kind === 'piece' ? field.token.glyph : obstacles.get(k)
+    if (source) debris.burst(source, contact, dir)
     if (kind === 'block' || kind === 'solid') shake = 0.13
   }
   function edgePoint(from, to, u) {
-    if (!to) return location(from, 0.018).addScaledVector(forward(game.dir * angle), u * 0.4)
+    if (!to) return location(from, 0.018).addScaledVector(forward((lap?.pose ?? game).dir * angle), u * 0.4)
     if (from.s === to.s) return location(from, 0.018).lerp(location(to, 0.018), u)
     const hole = holeKey(from) !== holeKey(to)
     if (hole && u < approach) {
@@ -64,7 +66,7 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
   // per aspect ratio, so the corners never move the pivot or change the zoom.
   const mini = new T.PerspectiveCamera(30, 1, 0.1, 200)
   const pivot = V(0, 0, 0)
-  const radius = hex ? n + 1 / Math.sqrt(3) : (n + 0.5) * Math.SQRT2
+  const radius = hex && !game.level.width ? n + 1 / Math.sqrt(3) : (n + 0.5) * Math.SQRT2
   const distance = radius * 6
   const elevation = 0.68
   const orbit = distance * Math.cos(elevation)
@@ -85,12 +87,28 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
       mini.updateProjectionMatrix()
     }
     field.overview(1, mini.position, phase * previewDuration)
+    field.reveal(0)
+    nose.visible = false
+    for (const item of field.world.children) item.visible = !!item.isInstancedMesh
+    mini.position.multiplyScalar(0.25)
+    mini.lookAt(pivot)
     renderer.render(scene, mini)
+    nose.visible = true
     chain.obj.visible = true
     nose.scale.setScalar(1)
-    token?.object.scale.setScalar(1)
+    field.token?.object.scale.setScalar(1)
   }
   function draw(renderer, dt, ratio) {
+    if (game.ended === 'won') {
+      lap ??= victoryLap(game)
+      lap.advance(dt)
+      lapTime += dt
+    } else if (game.ended) death += dt
+    renderPose(renderer, dt, ratio, lap?.pose ?? game)
+  }
+  function renderPose(renderer, dt, ratio, game) {
+    field.updateLetter()
+    const token = field.token
     t += dt
     const body = game.body,
       head = body[0],
@@ -109,15 +127,16 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
       .multiplyScalar(Math.cos(roll))
       .addScaledVector(yAxis, -head.s * Math.sin(roll))
     const pos = edgePoint(head, game.next, p)
-    const dist = ratio < 0.85 ? 5.3 : 4.3
+    const pan = smooth(Math.min(1, lapTime / 1.2))
+    const dist = (ratio < 0.85 ? 4.2 : 3.7) + pan * 1.7 + smooth(Math.min(1, death / 0.6))
     camera.fov = 62 + 4 * (game.velocity - 1)
     camera.aspect = ratio
     camera.position
       .copy(pos)
-      .addScaledVector(up, dist * 1.1)
+      .addScaledVector(up, dist * 1.12)
       .addScaledVector(view, -dist)
     camera.up.copy(up)
-    const target = pos.clone().addScaledVector(view, 2.8)
+    const target = pos.clone().addScaledVector(view, 1.35)
     if (shake > 0) {
       target.x += Math.sin(t * 88) * shake
       shake -= dt
@@ -152,6 +171,16 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
     for (const pad of field.pads.values())
       pad.visible = color > 0.12 && pad.userData.tile.s === faceSide
     camera.lookAt(target)
+    field.extras(color > 0.12 ? faceSide : 0, t, camera, game)
+    if (lap) {
+      // Keep the travelling head clear of the centered result buttons.
+      const wide = ratio > 1.1
+      camera.setViewOffset(ratio, 1, wide ? ratio * pan * 0.34 : 0, wide ? 0 : -pan * 0.34, ratio, 1)
+    }
+    if (game.level.topology === 'infinite') {
+      repeat ??= periodic(scene, field.world, game.level)
+      camera.far = 26
+    }
     camera.updateProjectionMatrix()
     nose.position.copy(pos)
     align(nose, view, up)
@@ -177,10 +206,27 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
           const a = pitch(u, hole)
           normal.multiplyScalar(Math.cos(a)).addScaledVector(heading, -Math.sin(a))
         }
-        nodes.push({ p: pt, up: normal, distance: p + i - 1 - u, joint: u === 0 })
+        nodes.push({
+          p: pt,
+          up: normal,
+          distance: p + i - 1 - u,
+          joint: u === 0,
+          swell: from.swell && u === 0,
+        })
       }
     }
+    if (death) retract(nodes, smooth(Math.min(1, death / 0.48)))
     chain.update(nodes)
+    if (death >= 0.48 && burst === 0) {
+      debris.burst(nose, { kind: 'snake', tile: head, velocity: 1 }, view)
+      nose.visible = false
+      burst++
+    }
+    if (death >= 0.6 && burst === 1) {
+      debris.burst(chain.obj, { kind: 'snake', tile: head, velocity: 0 }, view)
+      chain.obj.visible = false
+      burst++
+    }
     const breaking = game.contact?.k
     if (token)
       token.object.visible =
@@ -188,7 +234,7 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
         !game.gotPiece &&
         color > 0.12 &&
         game.letter.s === faceSide
-    if (token?.object.visible) animateLetter(t + previewDuration, camera.position)
+    if (token?.object.visible) animateLetter(t, camera.position)
     let j = 0
     for (const [k, m] of gems) {
       m.visible =
@@ -202,12 +248,21 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
         game.blocks.has(k) &&
         b.userData.tile.s === faceSide &&
         color > 0.12 &&
-        (!transit || b.position.distanceTo(pos) > 3.5)
-    debris.update(dt)
+        (!transit || b.position.distanceTo(pos.clone().sub(V(head.dx || 0, 0, head.dz || 0))) > 3.5)
+    if (lap) {
+      for (const m of gems.values()) m.visible = false
+      if (token) token.object.visible = false
+    }
+    if (repeat) repeat(camera)
+    if (death >= deathDuration) debris.mesh.visible = false
+    else debris.update(dt)
     renderer.render(scene, camera)
     if (transit) renderer.clippingPlanes = []
   }
   return {
+    get deathFinished() {
+      return death >= deathDuration
+    },
     draw,
     preview,
     dispose,

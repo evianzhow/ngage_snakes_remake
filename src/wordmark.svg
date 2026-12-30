@@ -1,13 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 10" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -6 59 22" >
   <defs>
-    <linearGradient id="ice" x2="0" y2="1">
-      <stop offset=".55" stop-color="#fff"/>
-      <stop offset=".55" stop-color="#cef0ff"/>
-    </linearGradient>
-    <linearGradient id="mint" x2="0" y2="1">
-      <stop offset=".55" stop-color="#47fff0"/>
-      <stop offset=".55" stop-color="#00dbd0"/>
-    </linearGradient>
+    <linearGradient id="fire" x2="0" y2="1"><stop stop-color="#ff7755"/><stop offset=".46" stop-color="#ff2211"/><stop offset=".48" stop-color="#cc0000"/><stop offset="1" stop-color="#ff5544"/></linearGradient>
     <g id="snakes" fill-rule="evenodd">
       <path id="letter-s" d="M1 0H8V2H2V3H7V4H8V8H7V9H0V7H6V5H1V4H0V1H1Z"/>
       <path d="M9 0H11V1H12V2H13V3H14V4H15V0H17V9H15V7H14V6H13V5H12V4H11V9H9Z"/>
@@ -16,13 +9,11 @@
       <path d="M36 0H44V2H38V3H43V5H38V7H44V9H36Z"/>
       <use href="#letter-s" x="45"/>
     </g>
-    <g id="dimension" transform="translate(9 0)" fill-rule="evenodd">
-      <path d="M48 0H55V1H56V4H55V5H56V8H55V9H48V7H54V5H50V3H54V2H48Z"/>
-      <path d="M57 0H63V1H64V2H65V7H64V8H63V9H57ZM59 2V7H63V2Z"/>
-    </g>
   </defs>
-  <use href="#snakes" y="1" fill="#435597"/>
-  <use href="#dimension" y="1" fill="#076279"/>
-  <use href="#snakes" fill="url(#ice)"/>
-  <use href="#dimension" fill="url(#mint)"/>
+  <ellipse cx="26" cy="5" rx="26" ry="6" transform="rotate(-9 26 5)" fill="none" stroke="#00aacc" stroke-width="1.1"/>
+  <g transform="skewX(-8)">
+    <use href="#snakes" y="1" stroke="#330000" stroke-width="1.1"/>
+    <use href="#snakes" fill="url(#fire)" stroke="white" stroke-width=".7" paint-order="stroke"/>
+  </g>
+  <path d="M9 12Q20 13 42 6" fill="none" stroke="#22eeff" stroke-width=".55"/>
 </svg>

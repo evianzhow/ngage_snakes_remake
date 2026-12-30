@@ -6,7 +6,18 @@ import { flatTile } from '../tiles.js'
 import { frameCamera, rotate, pickTile, sideOf, zoomAt } from './camera.js'
 import { gestures } from './gestures.js'
 
-const dataFor = (map) => ({ ...readTiles(map), index: -1, piece: 'N' })
+import { toXY } from '../maps/grid.js'
+function dataForLetter(map, tile, side) {
+  if (map.rules?.word !== 'SNAKES' || at(map, side < 0 ? 1 : 0, tile.q, tile.r) !== 'L') return ''
+  const order = readTiles(map).letters.reverse()
+  const index = order.findIndex((p) => p.q === tile.q && p.r === tile.r && p.s === side)
+  return 'Letter ' + (index + 1) + ' · ' + map.rules.word[index]
+}
+function dataFor(map, draft) {
+  const data = { ...readTiles(map), index: -1, piece: map.rules?.word[0] ?? 'N' }
+  data.selected = new Set(data.paths?.[draft.pathIndex]?.keys)
+  return data
+}
 
 // Borrow the existing WebGL canvas for the lifetime of an editing session.
 // The active draft, camera and undo history survive a playtest.
@@ -17,7 +28,7 @@ export function mountBoard(viewport, draft, view, graphics, ui) {
   canvas.classList.add('map-board')
   canvas.setAttribute('aria-label', '3D map. Click to place a tile or drag to rotate.')
   const map = draft.map
-  const data = dataFor(map)
+  const data = dataFor(map, draft)
   const level = data.level
   const field = createPlayfield(data, parts, diamond)
   populatePalette(viewport.closest('.workbench'), graphics, field.models, level.hex)
@@ -75,13 +86,16 @@ export function mountBoard(viewport, draft, view, graphics, ui) {
       updateCamera()
     }
     if (dirty) {
-      field.sync(dataFor(map))
+      field.sync(dataFor(map, draft))
       dirty = false
     }
     field.overview(side, camera.position, ms / 1000, true)
-    targets = [...field.obstacles.values(), ...field.gems.values(), field.token?.object].filter(
-      (obj) => obj?.visible,
-    )
+    targets = [
+      ...field.obstacles.values(),
+      ...field.gems.values(),
+      field.token?.object,
+      ...field.editorLetters.map((item) => item.object),
+    ].filter((obj) => obj?.visible)
     renderer.render(field.scene, camera)
   }
   function hit(x, y, meshes = true) {
@@ -100,6 +114,23 @@ export function mountBoard(viewport, draft, view, graphics, ui) {
     highlight.visible = true
     const code = at(map, side === 1 ? 0 : 1, q, r)
     caption.textContent = (code === '.' ? 'Tile' : tiles[code]) + ' · ' + q + ', ' + r
+    if (level.width) {
+      const [x, y] = toXY(level, tile),
+        f = side === 1 ? 0 : 1
+      const i = map.sites.findIndex((p) => p[0] === x && p[1] === y && p[2] === f)
+      const letter = dataForLetter(map, tile, side)
+      const ids = map.paths
+        .filter((p) => p.face === f && p.cells.some((c) => c[0] === x && c[1] === y))
+        .map((p) => p.id)
+      caption.textContent = [
+        x + ', ' + y,
+        code === '.' ? '' : letter || tiles[code],
+        i >= 0 ? 'Site ' + (i + 1) : '',
+        ...ids,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    }
     caption.hidden = false
   }
   function zoom(factor, x, y) {
