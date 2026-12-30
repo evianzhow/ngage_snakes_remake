@@ -124,3 +124,11 @@ Open the [interactive field study](https://evianzhow.github.io/ngage_snakes_rema
 Further reading includes [All About Symbian on the letters](https://www.allaboutsymbian.com/reviews/item/Snakes.php), [GameSpot on timed objectives and multipliers](https://www.gamespot.com/reviews/snakes-review/1900-6117072/), and [All About N-Gage on holes](https://www.allaboutngage.com/reviews/item/Snakes1.php).
 
 This repository includes no original game files, phone ROM, or emulator. The build includes third-party notices for Three.js and the bundled fonts.
+
+## License
+
+The original code, artwork, documentation, and research write-ups in **Snakes 3D Remake** are licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). See [LICENSE](LICENSE) for the full terms.
+
+You may share and adapt this material for noncommercial purposes, including personal play, teaching, and research. When sharing, credit the project and its contributors, link to the [source repository](https://github.com/evianzhow/ngage_snakes_remake) and the license, retain the required notices, and indicate any changes.
+
+This is an unofficial fan project. The license covers only original contributions to the remake. It grants no rights to third-party material from the original *Snakes* game or to third-party trademarks. Three.js retains its MIT license, and Orbitron, Space Grotesk, and Space Mono retain their SIL Open Font License 1.1 terms.

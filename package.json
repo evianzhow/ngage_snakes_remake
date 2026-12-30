@@ -1,6 +1,7 @@
 {
   "name": "snake-3d-remake",
   "version": "1.0.0",
+  "license": "CC-BY-NC-4.0",
   "private": true,
   "type": "module",
   "scripts": {

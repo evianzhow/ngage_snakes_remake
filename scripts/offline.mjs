@@ -1,4 +1,5 @@
 import { readFileSync as read, writeFileSync as write } from 'node:fs'
+const license = read('LICENSE', 'utf8')
 const notices = ['three', '@fontsource/orbitron', '@fontsource/space-grotesk', '@fontsource/space-mono']
   .map((name) => name + '\n' + read('node_modules/' + name + '/LICENSE', 'utf8'))
   .join('\n\n')
@@ -27,8 +28,9 @@ const html = read(index, 'utf8')
     '</body>',
     () =>
       '<template id="licenses">' +
-      notices.replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
+      [license, notices].join('\n\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
       '</template></body>',
   )
 write('Snake-3D-Remake.html', html)
+write('dist/LICENSE.txt', license)
 write('dist/THIRD-PARTY.txt', notices)
