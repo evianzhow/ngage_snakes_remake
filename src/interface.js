@@ -1,6 +1,7 @@
 import { menuType } from './menu-type.js'
 import { escapeHTML } from './html.js'
 import { keysFor } from './controls.js'
+import { itemGuide } from './guide.js'
 import wordmark from './wordmark.svg?inline'
 const icons = {
   credits:
@@ -104,18 +105,20 @@ export const creditsScreen = () => `
     </section>
     ${back}
   </section>`
-export const helpScreen =
-  () => `<div class="sheet guide"><div class="eyebrow"><i class="bars"></i>Single player</div><h2>How to play</h2>
-<p>Empty the blue Evolve Bar before time runs out. Green Energy-Ups grow your snake and refill energy. Each campaign site works once. A covered pickup waits for your tail to pass. The amber arrow beside your head points to a lit path end or the nearest green.</p>
-<p>Enter a blue Power Path at either bright end. Follow it to the other end to raise your multiplier and reveal new paths. Leave early and the multiplier resets. Your score and your progress are separate.</p>
+export const helpScreen = () => `<section class="sheet guide" aria-labelledby="guide-title">
+<header><h2 id="guide-title">How to play</h2>${back}</header>
+<div class="guide-body" tabindex="0">
+<p>Empty the <strong>blue bar</strong> before time runs out.</p>
+<details><summary>Controls</summary>
+<p>Steer relative to your head. Turn 90° on squares or 60° on hexes.</p>
 <div class="control"><span>Turn left / right</span><div>${keysFor('left')} / ${keysFor('right')}</div></div>
-<div class="control"><span>Boost / brake</span><div>${keysFor('fast')} / ${keysFor('slow')}</div></div>
-<div class="control"><span>Sharp hex turns</span><div>${keysFor('sharpL')} / ${keysFor('sharpR')}</div></div>
+<div class="control"><span>Hold to boost / brake</span><div>${keysFor('fast')} / ${keysFor('slow')}</div></div>
+<div class="control"><span>Sharp left / right (120° on hexes)</span><div>${keysFor('sharpL')} / ${keysFor('sharpR')}</div></div>
 <div class="control"><span>Pause / resume</span><div>${keysFor('pause')} <kbd>Esc</kbd></div></div>
-<p class="touchhelp">Tap the left or right half to steer. On hex grids, tap a side for 60° or its double arrow for 120°. Tap Boost or Brake to lock the speed. Tap it again to cruise, or tap the other button to switch.</p>
-<p>Steer relative to your head. Turn 90° on squares or 60° on hexes. Queue a turn just before the corner.</p>
-<p>Green tiles accelerate you and red tiles slow you down. Red pickups refill boost. A silver star fills energy. Gather NGAGE across stages for an extra life. Spell SNAKES on Snaking for a bonus round.</p>
-<p>Pyramids break. Cubes turn you toward open space and briefly slow you down. At two segments, either hit is fatal. Avoid your tail. Black holes and bordered edges take you underneath.</p>${back}</div>`
+<p class="touchhelp">Tap left or right to steer. Double arrows turn 120°. Tap Boost or Brake to lock your speed. Tap again to cruise.</p>
+</details>
+${itemGuide}
+</div></section>`
 
 function speedButton(id, label) {
   return `<button class="speed" data-do="${id}" aria-pressed="false" aria-label="${label}">

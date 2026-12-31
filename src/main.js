@@ -137,7 +137,10 @@ function show(next) {
   if (mode === 'home' || mode === 'play') resize()
   if (mode === 'home') main.innerHTML = home(Math.max(0, ...Object.values(records)))
   if (mode === 'creator') creator.resume()
-  if (mode === 'help') main.innerHTML = helpScreen()
+  if (mode === 'help') {
+    main.innerHTML = helpScreen()
+    main.querySelector('.guide-body').focus({ preventScroll: true })
+  }
   if (mode === 'credits') main.innerHTML = creditsScreen()
   if (mode === 'scores') main.innerHTML = scoresScreen(records)
   if (mode === 'levels') main.innerHTML = selectScreen(records, collected)
@@ -349,6 +352,8 @@ window.addEventListener('keydown', (e) => {
   if (mode === 'creator') return creator.keydown(e)
   if (e.ctrlKey || e.metaKey || e.altKey) return
   const c = codeFor(e)
+  // Let the browser scroll the guide and operate its disclosure with the keyboard.
+  if (mode === 'help' && c !== 'Escape') return
   if (mode === 'settings' && slot) {
     e.preventDefault()
     if (e.repeat) return

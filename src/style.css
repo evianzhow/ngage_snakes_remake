@@ -286,17 +286,118 @@ h2 {
 .return:hover {
   color: var(--ice);
 }
-.guide {
-  max-width: 630px;
-}
-.guide p,
 .dialog p {
   line-height: 1.55;
   color: #c5d8ea;
   font-size: 17px;
 }
-.guide b {
-  color: #dc90ff;
+.help .sheet.guide {
+  display: flex;
+  flex-direction: column;
+  width: min(96%, 760px);
+  background: #030312f2;
+  line-height: 1.35;
+}
+.guide header,
+.guide th div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide header {
+  justify-content: space-between;
+  padding: 0 3px 8px;
+}
+.guide header h2,
+.guide header .return {
+  margin: 0;
+}
+.guide header .return {
+  padding: 9px 12px;
+}
+.guide-body {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+.guide-body:focus-visible {
+  outline: 1px solid #504683;
+  outline-offset: 3px;
+}
+.guide p {
+  margin: 6px 0;
+}
+.guide strong {
+  color: #79baff;
+}
+.guide summary {
+  cursor: pointer;
+  color: var(--ice);
+  padding: 8px 0;
+  outline-offset: -2px;
+}
+.guide table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  margin: 6px 0 10px;
+}
+.guide th,
+.guide td {
+  padding: clamp(4px, 0.6vh, 9px) 10px;
+  border-bottom: 1px solid #24243d;
+  font-weight: 600;
+}
+.guide thead th {
+  color: var(--ice);
+  background: #161348;
+  text-transform: uppercase;
+  font: 700 13px var(--mono);
+  letter-spacing: 0.12em;
+}
+.guide th:first-child {
+  width: 30%;
+}
+.guide tbody + tbody th,
+.guide tbody + tbody td {
+  border-top: 2px solid #504683;
+}
+.guide td {
+  color: #d1dcee;
+}
+.guide svg {
+  width: 1.5em;
+  height: 1.5em;
+}
+@media (min-width: 980px) {
+  .help #tools {
+    flex-direction: column;
+  }
+}
+@media (max-width: 979px) {
+  .help .sheet.guide {
+    top: 64px;
+    transform: translateX(-50%);
+    max-height: calc(100% - 72px);
+  }
+  .help #tools {
+    top: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .guide {
+    font-size: 14px;
+  }
+  .guide th:first-child {
+    width: 36%;
+  }
+  .guide th,
+  .guide td {
+    padding: 5px 4px;
+  }
+  .guide th div {
+    gap: 6px;
+  }
 }
 .acknowledgements {
   position: absolute;
