@@ -41,8 +41,16 @@ try {
   await p.goto(process.env.URL || 'http://localhost:5173/')
   await p.waitForSelector('.menu', { state: 'attached' })
   await p.evaluate(() => document.fonts.ready)
-  assert.equal(await p.title(), 'Snakes 3D Remake')
-  assert.ok(await p.getByRole('heading', { name: 'Snakes 3D Remake', exact: true }).isVisible())
+  const name = 'Nokia N-GAGE Snakes 3D Remake'
+  assert.equal(await p.title(), name + ' | Play Online')
+  assert.ok(await p.getByRole('heading', { name, exact: true }).isVisible())
+  assert.equal(await p.locator('link[rel="canonical"]').getAttribute('href'),
+    'https://blog.evianzhow.com/ngage_snakes_remake/')
+  const fallback = await b.newPage({ javaScriptEnabled: false })
+  await fallback.goto(p.url())
+  assert.ok(await fallback.getByRole('heading', { name, exact: true }).isVisible())
+  assert.ok(await fallback.getByText(/12 stages/).isVisible())
+  await fallback.close()
   await snap('landscape', 844, 390)
   await snap('small', 568, 320)
   assert.ok(await p.locator('h1 img').evaluate((el) => el.naturalWidth > 0))

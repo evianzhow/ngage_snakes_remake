@@ -7,7 +7,22 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
     <meta name="theme-color" content="#030717" />
-    <title>Snakes 3D Remake</title>
+    <title>Nokia N-GAGE Snakes 3D Remake | Play Online</title>
+    <meta name="description" content="Play an unofficial remake of Nokia N-GAGE Snakes in 3D. Race through 12 square and hexagonal stages or build your own maps in your browser. No emulator needed." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://blog.evianzhow.com/ngage_snakes_remake/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Nokia N-GAGE Snakes 3D Remake | Play Online" />
+    <meta property="og:description" content="Race through 12 stages or build your own maps in this unofficial browser remake. No emulator needed." />
+    <meta property="og:url" content="https://blog.evianzhow.com/ngage_snakes_remake/" />
+    <meta property="og:image" content="https://blog.evianzhow.com/ngage_snakes_remake/hex-run.png" />
+    <meta property="og:image:alt" content="Hex Run stage in Snakes 3D Remake" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      #intro { position: fixed; inset: 0; overflow: auto; padding: 5vw; background: #030717; color: white; font: 1rem/1.6 system-ui, sans-serif; touch-action: pan-y; }
+      #intro h1 { width: auto; font: bold 1.6rem/1.2 system-ui, sans-serif; }
+      #intro a { color: #23f9f0; }
+    </style>
     <link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/" />
     <link
       rel="icon"
@@ -17,7 +32,16 @@
   <body>
     <canvas id="stage"></canvas>
     <div id="shade"></div>
-    <main></main>
+    <main>
+      <section id="intro">
+        <h1>Nokia N-GAGE Snakes 3D Remake</h1>
+        <p>This unofficial browser remake of Nokia N-GAGE Snakes includes 12 stages.
+          Steer across square and hexagonal tiles against the clock, or design a course in the 3D map editor.</p>
+        <p>If the menu doesn't appear, check that JavaScript and WebGL 2 are enabled. No emulator or account is required.</p>
+        <a href="https://github.com/evianzhow/ngage_snakes_remake/blob/main/docs/player-guide.md">Player guide</a> ·
+        <a href="https://github.com/evianzhow/ngage_snakes_remake">Source code and credits</a>
+      </section>
+    </main>
     <div id="tools"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -1,4 +1,5 @@
-import { readFileSync as read, writeFileSync as write } from 'node:fs'
+import { copyFileSync, readFileSync as read, writeFileSync as write } from 'node:fs'
+copyFileSync('docs/screenshots/hex-run.png', 'dist/hex-run.png')
 const license = read('LICENSE', 'utf8')
 const notices = ['three', '@fontsource/orbitron', '@fontsource/space-grotesk', '@fontsource/space-mono']
   .map((name) => name + '\n' + read('node_modules/' + name + '/LICENSE', 'utf8'))

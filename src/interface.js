@@ -36,7 +36,7 @@ export const tool = (id, label, symbol) =>
   `<button aria-label="${label}" title="${label}" data-do="${id}">${icon(symbol)}</button>`
 export const scoreText = (n) => String(n).padStart(6, '0')
 export const home = (best) => `<section class="menu">
-    <h1 aria-label="Snakes 3D Remake"><img src="${wordmark}" alt="Snakes 3D"> </h1>
+    <h1><img src="${wordmark}" alt="Nokia N-GAGE Snakes 3D Remake"></h1>
     <div class="actions">
       ${action('start', 'Start game')}
       ${action('levels', 'Level select')}

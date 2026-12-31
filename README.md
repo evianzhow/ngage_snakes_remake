@@ -7,7 +7,7 @@ Empty the blue Evolve Bar before time runs out. **Snakes 3D Remake** is a single
   <img src="docs/screenshots/main-menu.png" alt="Snakes 3D Remake main menu with a red wordmark and six indigo menu ribbons">
 </picture>
 
-[**Play online**](https://evianzhow.github.io/ngage_snakes_remake/) · [Quick start](#quick-start) · [Controls](#controls) · [Map Creator](#map-creator) · [Player guide](docs/player-guide.md) · [Original-game study](docs/research/README.md) · [Development](#development) · [Credits](#credits)
+[**Play Nokia N-GAGE Snakes 3D Remake online**](https://blog.evianzhow.com/ngage_snakes_remake/) · [Quick start](#quick-start) · [Controls](#controls) · [Map Creator](#map-creator) · [Player guide](docs/player-guide.md) · [Original-game study](docs/research/README.md) · [Development](#development) · [Credits](#credits)
 
 ## Quick start
 
@@ -73,7 +73,7 @@ The game uses Three.js, Vite, and JavaScript modules. The [simulation](src/game.
 
 ### GitHub Pages
 
-Every push to `main` runs the [Pages workflow](.github/workflows/pages.yml). It installs dependencies, runs the tests, builds the game, and publishes only `dist/` after the build succeeds. The [game](https://evianzhow.github.io/ngage_snakes_remake/) and [field study](https://evianzhow.github.io/ngage_snakes_remake/field-study.html) share the same deployment.
+Every push to `main` runs the [Pages workflow](.github/workflows/pages.yml). It installs dependencies, runs the tests, builds the game, and publishes only `dist/` after the build succeeds. The [game](https://blog.evianzhow.com/ngage_snakes_remake/) and [field study](https://blog.evianzhow.com/ngage_snakes_remake/field-study.html) share the same deployment.
 
 For a fork, select **GitHub Actions** under **Settings → Pages → Build and deployment**. Run **Deploy GitHub Pages** from the Actions tab on `main` or push a commit to that branch. Relative asset paths allow the build to run under a different repository name.
 
@@ -119,7 +119,7 @@ The [original-game study](docs/research/README.md) compares two EKA2L1 sessions 
 
 The [campaign settings and playtests](docs/solo.md) explain where the remake differs. Green sites can return in the recordings, but each pays once in the campaign. The reference recording stops shortly after Double Diamond begins, so most of that course is a proposed layout.
 
-Open the [interactive field study](https://evianzhow.github.io/ngage_snakes_remake/field-study.html) or build and open `Field-study.html` to trace a simulated solution for each preset. The [emulator guide](docs/symbian-emulator.md) covers the original game setup.
+Open the [interactive field study](https://blog.evianzhow.com/ngage_snakes_remake/field-study.html) or build and open `Field-study.html` to trace a simulated solution for each preset. The [emulator guide](docs/symbian-emulator.md) covers the original game setup.
 
 Further reading includes [All About Symbian on the letters](https://www.allaboutsymbian.com/reviews/item/Snakes.php), [GameSpot on timed objectives and multipliers](https://www.gamespot.com/reviews/snakes-review/1900-6117072/), and [All About N-Gage on holes](https://www.allaboutngage.com/reviews/item/Snakes1.php).
 
