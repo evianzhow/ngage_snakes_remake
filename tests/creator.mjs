@@ -111,6 +111,7 @@ async function exported() {
 async function clear() {
   await tick(1)
   await p.touchscreen.tap(150, 180)
+  if (await p.locator('.lesson').isVisible()) await tap('[data-do=tutorial-next]')
   await tick(32)
   assert.equal(await read('.dialog h2'), 'Map clear')
   assert.equal(await p.locator('#evolve').getAttribute('aria-valuenow'), '0')

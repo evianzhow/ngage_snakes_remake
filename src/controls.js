@@ -131,6 +131,7 @@ export function configScreen(slot = '', feedback = '', hints = false) {
    </div>
    <div class="binding legend"><span>Action</span><span>Primary</span><span>Alt</span></div>${rows}
    <p role="status">${feedback || (slot ? 'Press a key. Esc cancels. Delete clears an alternate.' : 'Select a key to change it. Assigned keys swap automatically.')}</p>
+   <button class="return reset-prompts" data-do="reset-prompts">Reset tutorial prompts</button>
    <div class="config-footer"><button class="return" data-do="done">← Back</button><button class="return" data-do="defaults">Reset defaults</button></div>
   </div>`
 }

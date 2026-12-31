@@ -5,13 +5,14 @@ import '@fontsource/space-grotesk/latin-600.css'
 import '@fontsource/space-mono/latin-700.css'
 import './style.css'
 import * as T from 'three'
-import { snakeModels, gem } from './models.js'
+import { snakeModels, gem, lifeIcon } from './models.js'
 import './solo.css'
 import { maps } from './maps/campaign.js'
 import {
   home,
   tool,
   hud,
+  steeringTips,
   creditsScreen,
   helpScreen,
   selectScreen,
@@ -71,6 +72,9 @@ let game,
   hints = false,
   enabled = true
 const pressed = new Set()
+const tutorialKey = 'snakes-steering-seen'
+let steeringSeen = false
+let touchInput = matchMedia('(pointer: coarse)').matches
 let speedLock = ''
 const touchLayout = matchMedia('(any-pointer: coarse), (max-width: 700px)')
 function setSpeedLock(id) {
@@ -83,6 +87,7 @@ touchLayout.addEventListener('change', () => {
 })
 // Keep the legacy course scores separate.
 try {
+  steeringSeen = localStorage.getItem(tutorialKey) === '1'
   hints = localStorage.getItem('coilshift-hints') === 'on'
   collected = Number(localStorage.getItem('snakes-solo-letters')) & fullSet
   const saved = JSON.parse(localStorage.getItem('snakes-solo-scores') || '{}')
@@ -92,6 +97,13 @@ try {
   enabled = localStorage.getItem('coilshift-sound') !== 'off'
 } catch {}
 audio(enabled)
+function rememberSteering(seen) {
+  steeringSeen = seen
+  try {
+    if (seen) localStorage.setItem(tutorialKey, '1')
+    else localStorage.removeItem(tutorialKey)
+  } catch {}
+}
 function setHints(value) {
   hints = value
   noticeTime = 0
@@ -101,7 +113,7 @@ function setHints(value) {
 }
 const creator = createEditor(main, begin, () => leave('home'), { renderer, parts, diamond, resize })
 function toolbar() {
-  if (mode === 'creator') {
+  if (mode === 'creator' || mode === 'tutorial') {
     tools.replaceChildren()
     return
   }
@@ -129,20 +141,32 @@ function show(next) {
   if (mode === 'credits') main.innerHTML = creditsScreen()
   if (mode === 'scores') main.innerHTML = scoresScreen(records)
   if (mode === 'levels') main.innerHTML = selectScreen(records, collected)
-  if (game) $('#overlay').innerHTML = mode === 'play' || mode === 'dying' ? '' : overlay(mode, game)
+  if (game) {
+    const panel = $('#overlay')
+    if (mode === 'tutorial') {
+      panel.innerHTML = steeringTips(touchInput)
+      panel.querySelector('button').focus({ preventScroll: true })
+    } else panel.innerHTML = mode === 'play' || mode === 'dying' ? '' : overlay(mode, game)
+  }
   if (mode === 'settings') configure()
   toolbar()
 }
+let lifeImage
 function begin(source, lives = 3) {
   arena?.dispose()
   game = new Run(source, event, collected, lives)
   arena = createArena(game, parts, diamond, previewDuration)
-  main.innerHTML = hud(game)
+  lifeImage ??= lifeIcon(renderer)
+  main.innerHTML = hud(game, lifeImage)
   setSpeedLock('')
   previewLeft = previewDuration
   noticeTime = 0
   show('play')
   refresh()
+}
+function finishPreview() {
+  previewLeft = 0
+  if (!steeringSeen) show('tutorial')
 }
 function leave(next) {
   arena?.dispose()
@@ -232,6 +256,18 @@ function act(id) {
     $('[data-do="hints"]').focus({ preventScroll: true })
     return
   }
+  if (id === 'tutorial-next' && mode === 'tutorial') {
+    rememberSteering(true)
+    show('play')
+    refresh()
+    return
+  }
+  if (id === 'reset-prompts') {
+    rememberSteering(false)
+    configure('', 'Tutorial prompts will appear on your next run.')
+    $('[data-do="reset-prompts"]').focus({ preventScroll: true })
+    return
+  }
   if (id === 'defaults') {
     resetKeys()
     setHints(false)
@@ -296,10 +332,11 @@ document.addEventListener('click', (e) => {
   act(button.dataset.do)
 })
 document.addEventListener('pointerdown', (e) => {
+  touchInput = e.pointerType === 'touch' || e.pointerType === 'pen'
   if (mode !== 'play' || e.button !== 0) return
   const b = e.target.closest('button')
   if (!b && previewLeft > 0) {
-    previewLeft = 0
+    finishPreview()
     return
   }
   if (game.countdown > 0) return
@@ -307,6 +344,7 @@ document.addEventListener('pointerdown', (e) => {
   else if (b.closest('.touch')) act(b.dataset.do)
 })
 window.addEventListener('keydown', (e) => {
+  touchInput = false
   if (mode === 'dying') return
   if (mode === 'creator') return creator.keydown(e)
   if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -327,7 +365,7 @@ window.addEventListener('keydown', (e) => {
   const mapped = c === 'Escape' ? 'pause' : actionFor(c)
   if (mode === 'play') {
     if ((previewLeft > 0 || game.countdown > 0) && mapped !== 'pause') {
-      if (c === 'Enter' && !e.repeat) previewLeft = 0
+      if (c === 'Enter' && !e.repeat && previewLeft > 0) finishPreview()
       if (mapped || c === 'Enter') e.preventDefault()
       return
     }
@@ -402,9 +440,6 @@ function refresh() {
   write('#face', g.body[0].s === 1 ? 'Top' : 'Underside')
   write('#score', scoreText(g.score))
   write('#points', g.ended ? '' : g.points || '')
-  const bearing = g.evolution?.bearing()
-  $('#bearing').hidden = bearing == null || g.countdown > 0
-  if (bearing != null) $('#bearing').style.transform = 'rotate(' + bearing + 'rad)'
   write('#multi', '×' + g.multi)
   write('#timer', Math.ceil(g.time))
   const fraction = g.time / g.level.time
@@ -442,6 +477,7 @@ function frame(ms) {
   // Input, audio and the movement clock continue between rendered frames.
   if (mode === 'play' && previewLeft > 0) {
     previewLeft = Math.max(0, previewLeft - dt)
+    if (!previewLeft) finishPreview()
   } else if (mode === 'play') {
     // A held key temporarily overrides the touch lock.
     const input = Array.from(pressed, actionFor)
@@ -461,9 +497,9 @@ function frame(ms) {
   const ratio = innerWidth / innerHeight
   if (game) {
     if (previewLeft > 0) arena.preview(renderer, ratio, 1 - previewLeft / previewDuration)
-    else arena.draw(renderer, elapsed, ratio)
+    else arena.draw(renderer, elapsed, ratio, mode === 'tutorial')
     if (mode === 'dying' && arena.deathFinished) show(game.ended)
-    refresh()
+    if (mode !== 'tutorial') refresh()
   }
   elapsed = 0
 }

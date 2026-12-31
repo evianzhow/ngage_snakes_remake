@@ -106,7 +106,7 @@ export const creditsScreen = () => `
   </section>`
 export const helpScreen =
   () => `<div class="sheet guide"><div class="eyebrow"><i class="bars"></i>Single player</div><h2>How to play</h2>
-<p>Empty the blue Evolve Bar before time runs out. Green Energy-Ups grow your snake and refill energy. Each campaign site works once. A covered pickup waits for your tail to pass. Follow the amber pointer to a lit path end or the nearest green.</p>
+<p>Empty the blue Evolve Bar before time runs out. Green Energy-Ups grow your snake and refill energy. Each campaign site works once. A covered pickup waits for your tail to pass. The amber arrow beside your head points to a lit path end or the nearest green.</p>
 <p>Enter a blue Power Path at either bright end. Follow it to the other end to raise your multiplier and reveal new paths. Leave early and the multiplier resets. Your score and your progress are separate.</p>
 <div class="control"><span>Turn left / right</span><div>${keysFor('left')} / ${keysFor('right')}</div></div>
 <div class="control"><span>Boost / brake</span><div>${keysFor('fast')} / ${keysFor('slow')}</div></div>
@@ -124,8 +124,30 @@ function speedButton(id, label) {
 function sharpButton(id, side) {
   return `<button class="sharp" data-do="${id}" aria-label="Sharp ${side}, 120 degrees">${icon(id)}120°</button>`
 }
-export function hud(game) {
+export function steeringTips(touch) {
+  const tap = `<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M7 13a7 7 0 1 1 12 0M4 8H1M22 8h3"/>
+    <path fill="#180078" d="M12 27 5 18q-1-3 3-3l3 3V9a2 2 0 0 1 4 0v6l9 2q3 1 2 5l-2 7H13Z"/>
+  </svg>`
+  const sides = ['left', 'right'].map((side) => `
+    <div class="steer-tip">
+      <span>${touch ? tap : keysFor(side)}</span>
+      <b>${touch ? 'Tap ' : 'Turn '}${side}</b>
+    </div>`).join('')
+  return `<section class="lesson" role="dialog" aria-labelledby="lesson-title" aria-describedby="lesson-help">
+    <header>
+      <h2 id="lesson-title">How to turn</h2>
+      <p id="lesson-help">${touch
+        ? 'Tap once on the left or right half of the screen. No swiping needed.'
+        : 'Press one key per turn. The snake moves forward on its own.'}</p>
+    </header>
+    <div id="steering-tips">${sides}</div>
+    <div class="actions">${action('tutorial-next', 'Next')}</div>
+  </section>`
+}
+export function hud(game, lifeImage) {
   const l = game.level
+  const life = `<img src="${lifeImage}" alt="">`
   const label = game.custom
     ? 'Custom map'
     : game.bonusRound
@@ -135,12 +157,12 @@ export function hud(game) {
   <div class="preview-title"><span>${label}</span><strong>“${escapeHTML(l.name)}”</strong></div>
   <div id="preview-goal">${game.evolution ? 'Empty the bar' : 'Collect the diamonds'}<i></i>to progress</div>
   <div class="start-clock"><b class="hollow">${String(l.time).padStart(3, '0')}</b>seconds</div>
-  <div class="stock" aria-label="${game.lives} lives">${game.lives > 3 ? '⬡ × ' + game.lives : '<i></i>'.repeat(game.lives)}</div>
+  <div class="stock" role="img" aria-label="${game.lives} ${game.lives === 1 ? 'life' : 'lives'}">${game.lives > 3 ? life + ' × ' + game.lives : life.repeat(game.lives)}</div>
   <div id="preview-hint"></div>
   </div><div id="hud">
   <div class="readings"><span id="points" class="hollow"></span><b id="score" class="hollow"></b><em id="multi" class="hollow"></em>
   <div id="evolve" role="progressbar" aria-label="Evolve remaining"><div id="fill"></div></div></div>
-  <i id="bearing" aria-label="Direction to a pickup or path"></i><span hidden id="face"></span><div id="popups"></div><div id="statuses"></div><div id="callout"></div>
+  <span hidden id="face"></span><div id="popups"></div><div id="statuses"></div><div id="callout"></div>
   <div class="clock"><i></i><b id="timer"></b></div>
   <div class="reservoirs"><div id="energy"></div><div id="fuel"></div></div>
   <div class="touch">

@@ -17,22 +17,20 @@ export class Evolution {
     this.refreshSites()
     this.light()
   }
-  // Bearing to the closest image of an available target on this face.
-  bearing() {
+  // World angle from the moving head. The camera handles turns and face flips.
+  bearing(position) {
     const g = this.run,
       head = g.body[0],
       l = g.level
-    if (this.trail || !l.width) return null
-    const [x, y] = point(head, l.hex)
-    const step = (2 * Math.PI) / g.dirs
+    if (g.ended || g.countdown || g.flipping || this.trail || !l.width) return null
+    const [x, y] = position ? [position.x, position.z] : point(head, l.hex)
     const h = l.width,
       w = h * (l.hex ? Math.sqrt(0.75) : 1)
     let angle = null,
       best = Infinity
-    const targets = g.ends.size ? g.ends : g.gems
-    for (const k of targets) {
+    const consider = (k) => {
       const [q, r, s] = k.split(',').map(Number)
-      if (s !== head.s) continue
+      if (s !== head.s) return
       const [tx, ty] = point({ q, r }, l.hex)
       let dx = tx - x,
         dy = ty - y
@@ -43,9 +41,11 @@ export class Evolution {
       const d = dx * dx + dy * dy
       if (d && d < best) {
         best = d
-        angle = (Math.atan2(dx, -dy) - g.dir * step) * head.s
+        angle = Math.atan2(dx, -dy)
       }
     }
+    g.ends.forEach(consider)
+    if (angle === null) g.gems.forEach(consider)
     return angle
   }
   refreshSites() {

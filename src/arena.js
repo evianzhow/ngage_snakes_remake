@@ -13,6 +13,31 @@ const forward = (a) => V(Math.sin(a), 0, -Math.cos(a))
 const yAxis = V(0, 1, 0)
 const approach = 0.32
 const pitch = (u, hole) => Math.PI * smooth(hole ? Math.max(0, (u - approach) / (1 - approach)) : u)
+
+// One translucent chevron in the XZ plane, outside the repeated terrain.
+function targetArrow() {
+  const shape = new T.Shape()
+  shape.moveTo(0, 0.32)
+  shape.lineTo(0.38, -0.23)
+  shape.lineTo(0, -0.065)
+  shape.lineTo(-0.38, -0.23)
+  shape.closePath()
+  const mesh = new T.Mesh(
+    new T.ShapeGeometry(shape).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({
+      color: 0xffce52,
+      transparent: true,
+      opacity: 0.65,
+      side: T.DoubleSide,
+      depthWrite: false,
+      depthTest: false,
+    }),
+  )
+  mesh.renderOrder = 3
+  mesh.visible = false
+  return mesh
+}
+
 export function createArena(game, parts, diamond, previewDuration = 0) {
   const field = createPlayfield(game, parts, diamond)
   const { scene, location, reveal, rims, gems, obstacles, animateLetter, nose, chain, dispose } =
@@ -29,7 +54,8 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
   nose.onBeforeRender = (renderer) => {
     if ((lap?.pose ?? game).flipping) renderer.clearDepth()
   }
-  scene.add(debris.mesh)
+  const arrow = targetArrow()
+  scene.add(debris.mesh, arrow)
   let bearing = 0,
     t = 0,
     shake = 0,
@@ -98,15 +124,15 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
     nose.scale.setScalar(1)
     field.token?.object.scale.setScalar(1)
   }
-  function draw(renderer, dt, ratio) {
+  function draw(renderer, dt, ratio, tutorial = false) {
     if (game.ended === 'won') {
       lap ??= victoryLap(game)
       lap.advance(dt)
       lapTime += dt
     } else if (game.ended) death += dt
-    renderPose(renderer, dt, ratio, lap?.pose ?? game)
+    renderPose(renderer, dt, ratio, lap?.pose ?? game, tutorial)
   }
-  function renderPose(renderer, dt, ratio, game) {
+  function renderPose(renderer, dt, ratio, game, tutorial) {
     field.updateLetter()
     const token = field.token
     t += dt
@@ -141,7 +167,7 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
       target.x += Math.sin(t * 88) * shake
       shake -= dt
     }
-    const intro = 1 - Math.max(0, game.countdown) / 2.5
+    const intro = tutorial ? 1 : 1 - Math.max(0, game.countdown) / 2.5
     const fly = smooth(T.MathUtils.clamp(intro * 1.18, 0, 1))
     const color = smooth(T.MathUtils.clamp((intro - 0.32) / 0.58, 0, 1))
     reveal(color)
@@ -184,6 +210,13 @@ export function createArena(game, parts, diamond, previewDuration = 0) {
     camera.updateProjectionMatrix()
     nose.position.copy(pos)
     align(nose, view, up)
+    const heading = game.evolution?.bearing(pos)
+    arrow.visible = heading != null
+    if (arrow.visible) {
+      arrow.rotation.y = -heading
+      arrow.position.copy(pos).addScaledVector(forward(heading), 1.12)
+      arrow.position.y = head.s * 0.12
+    }
     const nodes = [{ p: pos, up, distance: 0 }]
     // Each pair follows the same edge as the head, in reverse order.
     const history = [game.next, ...body]

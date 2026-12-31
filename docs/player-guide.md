@@ -2,11 +2,13 @@
 
 ## Playing
 
-Choose **Start game** for Initial. **Level select** lets you start any of the twelve stages immediately, shows your best result for each and links to the ranked high scores. Tap or press Enter to skip the wireframe card. Steering and speed inputs are ignored until the countdown is over.
+Choose **Start game** for Initial. **Level select** lets you start any of the twelve stages immediately, shows your best result for each and links to the ranked high scores. Tap or press Enter to skip the course preview.
+
+On your first run, **How to turn** waits for you before the countdown. On touchscreens, tap once on the half of the screen you want to turn toward. On a keyboard, use one of the keys shown for that side. Select **Next** or press Enter to start the countdown. Steering and speed controls become active when it ends. Choose **Options → Reset tutorial prompts** to see the lesson again on your next run.
 
 The blue Evolve Bar under the score shrinks from right to left. Empty it while the clock still has time. The clock in the lower left loses sectors as seconds pass. Your energy is the segmented blue band at lower right, above the orange boost supply.
 
-- Green Energy-Ups give 5 points times your multiplier, restore energy and lengthen the snake. Each site works once in the campaign. If your tail covers the next site, keep moving until it clears. The amber pointer indicates a nearby path end or, when no path is active, a green on your face.
+- Green Energy-Ups give 5 points times your multiplier, restore energy and lengthen the snake. Each site works once in the campaign. If your tail covers the next site, keep moving until it clears. The translucent amber arrow beside your head points to the nearest active path end on your face, or to the nearest available green if there is no such path. It shows direction only, so watch for walls. The arrow disappears while you follow a path.
 - Enter a blue Power Path at a large white marker. Follow the floating squares in order through the opposite end. The squares shatter as you touch them. A completed path advances the bar and increases your multiplier. Leaving early resets the multiplier. Try the path again from either end.
 - A silver star fills energy and gives 200 points. Floating red pickups recharge boost. Green floor speeds you up and red floor slows you down.
 - Violet pyramids break and cost up to two segments. Magenta cubes stay in place and cost up to three. At minimum length (two segments), either impact is fatal. A pyramid also kills you if it drains the last of your energy. A surviving cube hit turns you toward open space and briefly slows you down. In a dead end the snake can reverse from its tail. Touching your body or running out of time also costs a life.

@@ -36,7 +36,7 @@ Campaign fields repeat on the same face. In custom courses, a black hole flips t
 
 ## Controls
 
-Steer relative to the snake’s head. You can queue two turns ahead.
+On your first run, **How to turn** shows the controls and waits for **Next** before starting the countdown. Replay it with **Options → Reset tutorial prompts**. Steer relative to the snake’s head. You can queue two turns ahead.
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |

@@ -152,6 +152,42 @@ export function bodyMesh() {
   }
   return { obj, update }
 }
+// A two-segment snake halfway through a turn. Use private meshes so the
+// high-contrast monochrome palette never reaches the playable snake.
+export function lifeIcon(renderer) {
+  const { head } = snakeModels()
+  const tail = bodyMesh()
+  const up = new T.Vector3(0, 1, 0)
+  tail.update([
+    { p: new T.Vector3(), up, distance: 0 },
+    { p: new T.Vector3(0, 0, -0.5), up, distance: 0.5, joint: true },
+    { p: new T.Vector3(Math.sqrt(3) / 4, 0, -0.75), up, distance: 1 },
+  ])
+  const scene = new T.Scene()
+  for (const mesh of [head, tail.obj]) {
+    const { color } = mesh.geometry.attributes
+    const count = Math.min(color.count, mesh.geometry.drawRange.count)
+    for (let i = 0; i < count; i++) {
+      const shade = color.getY(i) > 0.5 ? 1 : color.getX(i) ** 3.6
+      color.setXYZ(i, shade, shade, shade)
+    }
+    scene.add(mesh)
+  }
+  const camera = new T.OrthographicCamera(-0.94, 0.94, 0.47, -0.47, 0.1, 16)
+  camera.position.set(-3.5, 6.8, -0.45)
+  camera.lookAt(0, 0.16, 0)
+  const size = renderer.getSize(new T.Vector2())
+  renderer.setSize(384, 192, false)
+  renderer.render(scene, camera)
+  const image = renderer.domElement.toDataURL()
+  renderer.setSize(size.x, size.y, false)
+  for (const mesh of scene.children) {
+    mesh.geometry.dispose()
+    mesh.material.dispose()
+  }
+  return image
+}
+
 export function gem() {
   const { face, mesh } = solid()
   const mid = [

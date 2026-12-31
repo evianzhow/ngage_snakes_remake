@@ -50,6 +50,15 @@ async function start(id) {
   await tick(1)
   assert.ok(await p.locator('#course-preview').isVisible())
   await tap('left') // Skip the preview without steering.
+  if (id === 'start') {
+    assert.deepEqual(await p.locator('.steer-tip b').allTextContents(), ['Tap left', 'Tap right'])
+    assert.match(await read('#lesson-help'), /No swiping/)
+    await tap('right')
+    await tick(32)
+    assert.ok(await p.locator('.lesson').isVisible())
+    await tap('tutorial-next')
+  }
+  assert.equal(await p.locator('.lesson').count(), 0)
   await tick(19, 125)
   assert.equal(await read('#callout strong'), '1')
   assert.equal(await p.locator('.touch button:enabled').count(), 0)

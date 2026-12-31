@@ -23,7 +23,7 @@ try {
       const stage = document.querySelector('#stage').getBoundingClientRect()
       const outside = Array.from(
         document.querySelectorAll(
-          '.menu button, .acknowledgements :is(a, button, p), .touch button, #tools button, .record, h1, .preview-title, #preview-hint, .readings, #callout, .clock, .reservoirs',
+          '.menu button, .acknowledgements :is(a, button, p), .lesson :is(header, .steer-tip, button), .touch button, #tools button, .record, h1, .preview-title, #preview-hint, .stock img, .readings, #callout, .clock, .reservoirs',
         ),
       )
         .filter((el) => {
@@ -94,8 +94,15 @@ try {
   await click('start')
   assert.ok((await resolution()) > menuWidth)
   await snap('overview-portrait', 390, 844)
+  assert.equal(await p.locator('.stock').getAttribute('aria-label'), '3 lives')
+  const lives = p.locator('.stock img')
+  assert.equal(await lives.count(), 3)
+  assert.ok(await lives.evaluateAll((icons) => icons.every((icon) => icon.naturalWidth > 0)))
   await snap('overview-landscape', 844, 390)
   await p.touchscreen.tap(422, 195)
+  await snap('turn-portrait', 320, 568)
+  await snap('turn-landscape', 568, 320)
+  await tap('tutorial-next')
   await snap('touch', 390, 844)
   await snap('rotated', 844, 390)
   await p.keyboard.press('u')
